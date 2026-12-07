@@ -1,0 +1,66 @@
+@model DangKyFormViewModel
+@{
+    ViewData["MoDun"] = MaMoDun.M04;
+    ViewData["Title"] = string.IsNullOrEmpty(Model.MaDk) ? "Thêm đơn" : "Sửa đơn";
+    ViewData["PhuDe"] = Model.TenLop;
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Luu">
+            <input type="hidden" asp-for="MaDk" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f">
+                    <label asp-for="MaHv">Học viên <span class="req">*</span></label>
+                    <select asp-for="MaHv" asp-items="Model.CacHocVien"><option value="">-- chọn --</option></select>
+                    <span asp-validation-for="MaHv"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="LoaiChon">Loại ra ngoài <span class="req">*</span></label>
+                    <select asp-for="LoaiChon" asp-items="Model.CacLoai"></select>
+                </div>
+                <div class="f" id="hang-tinh" hidden="@(Model.LoaiChon != "TT")">
+                    <label asp-for="MaTinh">Tỉnh, thành về <span class="req">*</span></label>
+                    <select asp-for="MaTinh" asp-items="Model.CacTinh"><option value="">-- chọn --</option></select>
+                </div>
+                <div class="f full">
+                    <label asp-for="NoiDen">Nơi đến <span class="req">*</span></label>
+                    <input asp-for="NoiDen" maxlength="150" />
+                    <span asp-validation-for="NoiDen"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="TgDi">Thời gian đi <span class="req">*</span></label>
+                    <input asp-for="TgDi" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                    <span asp-validation-for="TgDi"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="TgVe">Thời gian về <span class="req">*</span></label>
+                    <input asp-for="TgVe" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                    <span asp-validation-for="TgVe"></span>
+                </div>
+                <div class="f full">
+                    <label asp-for="LyDo">Lý do <span class="req">*</span></label>
+                    <textarea asp-for="LyDo" maxlength="500"></textarea>
+                    <span asp-validation-for="LyDo"></span>
+                </div>
+            </div>
+            <div id="goi-y-loai" class="muted mt"></div>
+            @if (Model.CanhBao.Count > 0)
+            {
+                <div class="msg msg-warn mt">
+                    @foreach (var c in Model.CanhBao)
+                    {
+                        <div>@c</div>
+                    }
+                    <label><input type="checkbox" asp-for="XacNhanCanhBao" /> Đã xem cảnh báo, vẫn ghi nhận đơn</label>
+                </div>
+            }
+            <div class="form-actions">
+                <a class="btn" asp-controller="DanhSachDeNghi" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script type="application/json" id="goi-y-du-lieu">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GoiY, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Default }))</script>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

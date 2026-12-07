@@ -1,0 +1,85 @@
+@* Bảng số liệu dùng cho cả màn hình và bản in (in = true thì canh phải bằng lớp "r"). *@
+@model BaoCaoViewModel
+@{
+    var inAn = ViewData["In"] is true;
+    var so = inAn ? "r" : "num";
+    var dauStat = new[] { "Đăng ký", "Được duyệt", "Không duyệt", "Thực tế ra", "Về đúng giờ", "Về muộn", "Tỷ lệ thực hiện" };
+}
+@functions {
+    static object[] Cot(ChiSoRaVao c) => [c.DangKy, c.DuocDuyet, c.KhongDuyet, c.ThucTeRa, c.VeDungGio, c.VeMuon, c.TyLeThucHien.ToString("0.#") + "%"];
+}
+<table>
+    @if (Model.Tab == "dv")
+    {
+        <thead><tr><th>Lớp</th><th>Đại đội</th><th class="@so">Quân số</th>@foreach (var h in dauStat)
+            {<th class="@so">@h</th>}<th class="@so">Vi phạm</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.TheoDonVi.Append(Model.TongDonVi).Where(r => r != null))
+            {
+                <tr class="@(r == Model.TongDonVi ? "sum" : null)">
+                    <td>@r!.TenLop</td><td>@r.TenDaiDoi</td><td class="@so">@r.QuanSo</td>
+                    @foreach (var c in Cot(r.ChiSo))
+                    {
+                        <td class="@so">@c</td>
+                    }
+                    <td class="@so">@r.ViPham</td>
+                </tr>
+            }
+        </tbody>
+    }
+    else if (Model.Tab == "loai")
+    {
+        <thead><tr><th>Loại ra ngoài</th><th>Cấp duyệt</th>@foreach (var h in dauStat)
+            {<th class="@so">@h</th>}</tr></thead>
+        <tbody>
+            @foreach (var r in Model.TheoLoai)
+            {
+                <tr>
+                    <td>@r.TenLoai</td><td>@r.CapDuyet</td>
+                    @foreach (var c in Cot(r.ChiSo))
+                    {
+                        <td class="@so">@c</td>
+                    }
+                </tr>
+            }
+            @if (Model.TongLoai != null)
+            {
+                <tr class="sum">
+                    <td>Tổng cộng</td><td></td>
+                    @foreach (var c in Cot(Model.TongLoai))
+                    {
+                        <td class="@so">@c</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    }
+    else if (Model.Tab == "vp")
+    {
+        <thead><tr><th>Mã HV</th><th>Họ tên</th><th>Lớp</th><th>Đại đội</th><th class="@so">Số vi phạm</th><th class="@so">Về muộn</th><th>Các lỗi</th><th class="@so">Nghiêm trọng</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.ViPham)
+            {
+                <tr><td>@r.MaHv</td><td>@r.HoTen</td><td>@r.TenLop</td><td>@r.TenDaiDoi</td><td class="@so">@r.SoViPham</td><td class="@so">@r.VeMuon</td><td>@r.CacLoi</td><td class="@so">@r.NghiemTrong</td></tr>
+            }
+            @if (Model.ViPham.Count == 0)
+            {
+                <tr><td colspan="8" class="empty">Không có dữ liệu.</td></tr>
+            }
+        </tbody>
+    }
+    else
+    {
+        <thead><tr><th>Đại đội</th><th class="@so">Định mức</th><th class="@so">Tổng số vé</th><th class="@so">Trong tủ</th><th class="@so">Đang phát</th><th class="@so">Lượt phát trong kỳ</th><th class="@so">Đã thu hồi</th><th class="@so">Mất</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Giay)
+            {
+                <tr><td>@r.TenDaiDoi</td><td class="@so">@r.DinhMuc</td><td class="@so">@r.TongSo</td><td class="@so">@r.TrongKho</td><td class="@so">@r.DangCap</td><td class="@so">@r.LuotCap</td><td class="@so">@r.DaThuHoi</td><td class="@so">@r.Mat</td></tr>
+            }
+            @if (Model.Giay.Count == 0)
+            {
+                <tr><td colspan="8" class="empty">Không có dữ liệu.</td></tr>
+            }
+        </tbody>
+    }
+</table>

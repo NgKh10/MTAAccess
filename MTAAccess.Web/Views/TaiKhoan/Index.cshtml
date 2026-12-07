@@ -1,0 +1,61 @@
+@model TaiKhoanIndexViewModel
+@inject IPhanQuyenService Quyen
+@{
+    ViewData["PhuDe"] = "Mỗi đơn vị dùng chung một tài khoản; quyền theo nhóm, dữ liệu theo đơn vị";
+    var sua = await Quyen.DuocCapNhatAsync(MaMoDun.M01);
+}
+<partial name="_TabsTaiKhoan" model="@("tk")" />
+<div class="panel">
+    <div class="toolbar">
+        @if (sua)
+        {
+            <a class="btn btn-main" asp-action="Them">Thêm tài khoản</a>
+        }
+        <span class="sp"></span>
+        <span class="muted">Mật khẩu lưu dạng băm PBKDF2 (ASP.NET Core Identity) kèm muối riêng; khóa 15 phút sau 5 lần nhập sai</span>
+    </div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Tên đăng nhập</th><th>Đơn vị</th><th>Nhóm quyền</th><th>Đăng nhập gần nhất</th><th class="num">Sai liên tiếp</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.NguoiDung)
+                    {
+                        var t = r.NguoiDung;
+                        <tr>
+                            <td class="mono">@t.UserName</td>
+                            <td>@r.DonVi</td>
+                            <td>@r.TenNhom</td>
+                            <td>@r.LanDangNhapCuoi?.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="num">@t.AccessFailedCount</td>
+                            <td>
+                                @if (r.DangKhoa)
+                                {
+                                    <span class="st-err">@(t.KhoaVinhVien ? "Đã khóa" : "Tạm khóa đến " + t.LockoutEnd!.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</span>
+                                }
+                                else
+                                {
+                                    <span class="st-ok">Hoạt động</span>
+                                }
+                            </td>
+                            <td class="act">
+                                @if (sua)
+                                {
+                                    <a class="btn btn-sm" asp-action="Sua" asp-route-id="@t.Id">Sửa</a>
+                                    <a class="btn btn-sm" asp-action="DatLaiMatKhau" asp-route-id="@t.Id">Đặt lại mật khẩu</a>
+                                    if (t.Id != Model.MaTkHienTai)
+                                    {
+                                        <form method="post" asp-action="Khoa" asp-route-id="@t.Id" asp-route-khoa="@(!r.DangKhoa)" class="inline"
+                                              data-confirm="@(r.DangKhoa ? $"Mở khóa tài khoản {t.UserName}?" : $"Khóa tài khoản {t.UserName}?")">
+                                            <button type="submit" class="btn btn-sm @(r.DangKhoa ? null : "btn-danger")">@(r.DangKhoa ? "Mở khóa" : "Khóa")</button>
+                                        </form>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

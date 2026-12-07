@@ -1,0 +1,11 @@
+@model string
+@{
+    var cac = new (string Ma, string Ten)[] { ("cap_bac", "Cấp bậc"), ("chuc_vu", "Chức vụ"), ("quy_dinh", "Quy định") };
+}
+<div class="tabs no-print">
+    <a asp-controller="DonVi" asp-action="Index" class="@(Model == "don_vi" ? "active" : null)">Đơn vị</a>
+    @foreach (var (ma, ten) in cac)
+    {
+        <a asp-controller="DanhMuc" asp-action="Index" asp-route-tab="@ma" class="@(Model == ma ? "active" : null)">@ten</a>
+    }
+</div>

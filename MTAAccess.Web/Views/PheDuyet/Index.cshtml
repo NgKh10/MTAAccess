@@ -1,0 +1,104 @@
+@model PheDuyetIndexViewModel
+@{
+    ViewData["PhuDe"] = Model.TenDonVi;
+    var tabs = new TabInfo(Model.Tab, [("cho", "Chờ phê duyệt"), ("da", "Đã phê duyệt")]);
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="panel">
+    <div class="summary-line">
+        <span>Thẩm quyền: <b>Đại đội</b> - ra ngoài ngày nghỉ, giờ nghỉ hành chính</span>
+        <span><b>Tiểu đoàn</b> - tranh thủ miền Bắc</span>
+        <span><b>Học viện</b> - tranh thủ miền Nam, thi ngoại ngữ trong giờ hành chính</span>
+    </div>
+</div>
+<partial name="_Tabs" model="tabs" />
+@if (Model.Cap == null)
+{
+    <div class="msg msg-warn">Tài khoản không thuộc cấp phê duyệt (Chỉ huy Tiểu đoàn hoặc Văn phòng Học viện).</div>
+}
+else if (Model.Tab == "cho")
+{
+    <form method="post" asp-action="QuyetDinh" class="panel">
+        <div class="toolbar">
+            @if (Model.DuocDuyet)
+            {
+                <button type="submit" name="DongY" value="true" class="btn btn-main">Phê duyệt các mục đã chọn</button>
+                <button type="submit" name="DongY" value="false" class="btn btn-danger">Không duyệt</button>
+                <input type="text" name="NguoiKy" value="@Model.NguoiKy" maxlength="50" required placeholder="Người ký (cấp bậc, họ tên)" aria-label="Người ký" />
+                <input type="text" name="LyDo" maxlength="300" placeholder="Lý do không duyệt (bắt buộc khi không duyệt)" aria-label="Lý do không duyệt" />
+            }
+            <span class="sp"></span>
+            <span class="muted">Cấp phê duyệt: @Model.Cap.Value.Ten()</span>
+        </div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th class="c"><input type="checkbox" data-check-all="m07" aria-label="Chọn tất cả" /></th><th>Học viên</th><th>Đại đội</th><th>Loại</th><th>Nơi đến</th><th>Thời gian</th><th>Các cấp đã duyệt</th><th>Đề xuất</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.ChoDuyet)
+                        {
+                            var i = r.Info;
+                            <tr>
+                                <td class="c"><input type="checkbox" name="MaDk" value="@i.DangKy.MaDk" data-check="m07" aria-label="Chọn" /></td>
+                                <td>@Html.HocVien(i.HocVien, r.TenLop)</td>
+                                <td>@r.TenDaiDoi</td>
+                                <td>@i.Loai.TenLoai@if (i.Loai.CapDuyet > Model.Cap)
+                                    {<div class="muted">sau đó trình @i.Loai.CapDuyet.Ten()</div>}</td>
+                                <td>@i.DangKy.NoiDen</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>
+                                    @foreach (var p in i.PheDuyets.OrderBy(p => p.Cap))
+                                    {
+                                        <div>@p.Cap.Ten(): @p.NguoiKy</div>
+                                    }
+                                </td>
+                                <td><partial name="_DeXuat" model="r.DeXuat" /></td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.ChoDuyet.Count == 0)
+                        {
+                            <tr><td colspan="9" class="empty">Không có đăng ký chờ phê duyệt.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+}
+else
+{
+    <div class="panel">
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Học viên</th><th>Loại</th><th>Thời gian</th><th>Quyết định</th><th>Người ký</th><th>Trạng thái hiện tại</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.DaDuyet)
+                        {
+                            var p = i.PheDuyets.FirstOrDefault(x => x.Cap == Model.Cap);
+                            <tr>
+                                <td>@Html.HocVien(i.HocVien)</td>
+                                <td>@i.Loai.TenLoai</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>
+                                    @if (p != null)
+                                    {
+                                        @(p.KetQua == KetQuaDuyet.DongY ? MtaHtml.Span("st-ok", "Đồng ý") : MtaHtml.Span("st-err", "Không duyệt"))
+                                    }
+                                </td>
+                                <td>@(p == null ? "" : p.NguoiKy)</td>
+                                <td>@Html.TrangThai(i)</td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.DaDuyet.Count == 0)
+                        {
+                            <tr><td colspan="7" class="empty">Chưa có quyết định.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,89 @@
+@model ViPhamIndexViewModel
+@{
+    ViewData["PhuDe"] = "Theo dõi vi phạm khi ra vào cổng và đối chiếu kế hoạch với thực tế";
+    var tabs = new TabInfo(Model.Tab, Model.CoTabSaiLech ? [("sl", "Sai lệch kế hoạch - thực tế"), ("vp", "Vi phạm")] : [("vp", "Vi phạm")]);
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+    var l = Model.Loc;
+}
+<partial name="_Tabs" model="tabs" />
+@if (Model.Tab == "vp")
+{
+    <div class="panel">
+        <form method="get" asp-action="Index" class="toolbar">
+            <input type="hidden" name="tab" value="vp" />
+            <label for="TuNgay">Từ ngày</label>
+            <input type="date" id="TuNgay" name="TuNgay" value="@l.TuNgay?.ToString("yyyy-MM-dd")" />
+            <select name="Loi" asp-items="Model.CacLoi" aria-label="Tên vi phạm"><option value="">Mọi vi phạm</option></select>
+            <select name="MucDo" aria-label="Mức độ">
+                <option value="">Mọi mức độ</option>
+                @foreach (var m in new[] { MucDoViPham.Nhe, MucDoViPham.TrungBinh, MucDoViPham.NghiemTrong })
+                {
+                    <option value="@((int)m)" selected="@(l.MucDo == ((int)m).ToString())">@m.Ten()</option>
+                }
+            </select>
+            <button type="submit" class="btn">Lọc</button>
+            <span class="sp"></span>
+            @if (Model.DuocGhi)
+            {
+                <a class="btn btn-main" asp-action="Them" asp-route-returnUrl="@quayLai">Thêm vi phạm</a>
+            }
+        </form>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Thời gian</th><th>Học viên</th><th>Đại đội</th><th>Vi phạm</th><th>Mức độ</th><th>Người ghi nhận</th><th>Lượt ra vào</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in Model.Trang!.Muc)
+                        {
+                            <tr>
+                                <td>@ThoiGian.NgayGio(v.Tg)</td>
+                                <td>@Html.HocVien(v.HocVien!)</td>
+                                <td>@Model.TenDaiDoi.GetValueOrDefault(v.HocVien!.MaLop)</td>
+                                <td>@v.TenViPham</td>
+                                <td>@v.MucDo.Ten()</td>
+                                <td>@v.TenNd<div class="muted">@v.NguoiDung?.UserName</div></td>
+                                <td>@(v.LuotRaVao == null ? "" : $"{v.LuotRaVao.Huong.Ten()} {ThoiGian.NgayGio(v.LuotRaVao.TgGhi)}")</td>
+                            </tr>
+                        }
+                        @if (Model.Trang.Muc.Count == 0)
+                        {
+                            <tr><td colspan="7" class="empty">Không có vi phạm.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <partial name="_Pagination" model="@PhanTrangInfo.Tu(Model.Trang, nameof(Index), new { tab = "vp", tuNgay = l.TuNgay, loi = l.Loi, mucDo = l.MucDo })" />
+    </div>
+}
+else
+{
+    <div class="panel">
+        <div class="panel-head"><h2>Sai lệch giữa kế hoạch được duyệt và thực tế tại cổng</h2><span class="hint">@Model.SaiLech.Count trường hợp</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Loại sai lệch</th><th>Học viên</th><th>Đại đội</th><th>Kế hoạch</th><th>Thực tế</th><th>Mức lệch</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var x in Model.SaiLech)
+                        {
+                            <tr>
+                                <td class="@x.Css">@x.Loai</td>
+                                <td>@Html.HocVien(x.Info.HocVien)</td>
+                                <td>@Model.TenDaiDoi.GetValueOrDefault(x.Info.MaLop)</td>
+                                <td>@Html.ThoiGianDk(x.Info.DangKy)</td>
+                                <td>@x.ThucTe</td>
+                                <td>@x.MucLech</td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@x.Info.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.SaiLech.Count == 0)
+                        {
+                            <tr><td colspan="7" class="empty">Không có sai lệch.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

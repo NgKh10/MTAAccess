@@ -1,0 +1,36 @@
+@model HocVienFormViewModel
+@{
+    ViewData["Title"] = Model.LaSua ? "Sửa học viên" : "Thêm học viên";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Luu">
+            <input type="hidden" asp-for="LaSua" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f">
+                    <label asp-for="MaHv">Mã học viên <span class="req">*</span></label>
+                    <input asp-for="MaHv" readonly="@Model.LaSua" maxlength="12" />
+                    <span asp-validation-for="MaHv"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="HoTen">Họ và tên <span class="req">*</span></label>
+                    <input asp-for="HoTen" maxlength="50" />
+                    <span asp-validation-for="HoTen"></span>
+                </div>
+                <div class="f"><label asp-for="MaCapBac"></label><select asp-for="MaCapBac" asp-items="Model.CacCapBac"></select></div>
+                <div class="f"><label asp-for="MaChucVu"></label><select asp-for="MaChucVu" asp-items="Model.CacChucVu"></select></div>
+                <div class="f">
+                    <label asp-for="MaLop">Lớp <span class="req">*</span></label>
+                    <select asp-for="MaLop" asp-items="Model.CacLop"></select>
+                    <span asp-validation-for="MaLop"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

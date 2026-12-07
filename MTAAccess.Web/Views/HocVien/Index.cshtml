@@ -1,0 +1,62 @@
+@model HocVienIndexViewModel
+@{
+    ViewData["PhuDe"] = "Hồ sơ người được quản lý và người tham gia quản lý";
+    var l = Model.Loc;
+}
+<div class="panel">
+    <form method="get" asp-action="Index" class="toolbar">
+        @if (Model.CacDonVi.Count > 1)
+        {
+            <select name="DonVi" asp-items="Model.CacDonVi" aria-label="Đơn vị" data-auto-submit><option value="">Tất cả đơn vị</option></select>
+        }
+        <input type="text" name="TuKhoa" value="@l.TuKhoa" maxlength="50" placeholder="Mã hoặc họ tên" aria-label="Mã hoặc họ tên" />
+        <button type="submit" class="btn">Lọc</button>
+        <span class="sp"></span>
+        <span class="muted">@Model.Trang.TongSo người</span>
+        @if (Model.DuocSua)
+        {
+            <a class="btn btn-main" asp-action="Them">Thêm học viên</a>
+        }
+    </form>
+    <div class="summary-line">
+        @foreach (var (ten, qs) in Model.QuanSo)
+        {
+            <span>@ten: <b>@qs</b></span>
+        }
+    </div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Mã học viên</th><th>Họ và tên</th><th>Cấp bậc</th><th>Chức vụ</th><th>Lớp</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Trang.Muc)
+                    {
+                        var h = r.DuLieu;
+                        <tr>
+                            <td class="mono">@h.MaHv</td>
+                            <td><a asp-controller="LichSu" asp-action="HoSo" asp-route-maHv="@h.MaHv">@h.HoTen</a></td>
+                            <td>@h.CapBac?.TenCapBac</td>
+                            <td>@h.ChucVu?.TenChucVu</td>
+                            <td>@Model.TenDonVi.GetValueOrDefault(h.MaLop)</td>
+                            <td class="act">
+                                @if (Model.DuocSua)
+                                {
+                                    <a class="btn btn-sm" asp-action="Sua" asp-route-id="@h.MaHv">Sửa</a>
+                                    if (!r.DangDung)
+                                    {
+                                        <form method="post" asp-action="Xoa" asp-route-id="@h.MaHv" class="inline" data-confirm="Xóa học viên &quot;@h.MaHv&quot;?"><button type="submit" class="btn btn-sm btn-danger">Xóa</button></form>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Trang.Muc.Count == 0)
+                    {
+                        <tr><td colspan="7" class="empty">Không có dữ liệu.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pagination" model="@PhanTrangInfo.Tu(Model.Trang, "Index", new { donVi = l.DonVi, tuKhoa = l.TuKhoa })" />
+</div>

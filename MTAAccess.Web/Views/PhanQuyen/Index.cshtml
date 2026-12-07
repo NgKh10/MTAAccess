@@ -1,0 +1,47 @@
+@model PhanQuyenViewModel
+@inject IPhanQuyenService Quyen
+@{
+    ViewData["Title"] = "Tài khoản và phân quyền";
+    ViewData["PhuDe"] = "Quản lý người sử dụng và quyền truy cập theo nhóm, theo đơn vị";
+    var sua = await Quyen.DuocCapNhatAsync(MaMoDun.M01);
+}
+<partial name="~/Views/TaiKhoan/_TabsTaiKhoan.cshtml" model="@("pq")" />
+<form method="post" asp-action="Luu" class="panel">
+    <div class="toolbar">
+        <span class="muted">X: xem; C: cập nhật, xử lý. Quyền được kiểm tra trên máy chủ ở mỗi yêu cầu; thay đổi có hiệu lực ngay.</span>
+        <span class="sp"></span>
+        @if (sua)
+        {
+            <button type="submit" class="btn btn-main">Lưu phân quyền</button>
+        }
+    </div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Chức năng</th>@foreach (var n in Model.Nhom)
+                    {<th class="c">@n.TenNhom</th>}</tr></thead>
+                <tbody>
+                    @foreach (var (ma, tieuDe) in Model.MoDun)
+                    {
+                        <tr>
+                            <td>@tieuDe</td>
+                            @foreach (var n in Model.Nhom)
+                            {
+                                var khoa = $"{n.MaNhom}:{ma}";
+                                var gt = Model.Quyen.GetValueOrDefault(khoa, "");
+                                var coDinh = n.MaNhom == (byte)NhomQuyenMa.QuanTri && ma == MaMoDun.M01;
+                                <td class="c">
+                                    <select name="quyen[@khoa]" style="height:24px" disabled="@(coDinh || !sua)" aria-label="@n.TenNhom - @tieuDe">
+                                        <option value="" selected="@(gt == "")">-</option>
+                                        <option value="X" selected="@(gt == "X")">X</option>
+                                        <option value="C" selected="@(gt == "C")">C</option>
+                                    </select>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>

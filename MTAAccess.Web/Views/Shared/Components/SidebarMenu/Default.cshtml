@@ -1,0 +1,12 @@
+@model IReadOnlyList<MucMenu>
+<nav aria-label="Chức năng">
+    @foreach (var m in Model)
+    {
+        if (m.BatDauNhom)
+        {
+            <div class="group">@m.MoDun.Nhom</div>
+        }
+        <a asp-controller="@m.MoDun.Controller" asp-action="Index" class="@(m.DangChon ? "active" : null)">@m.MoDun.TenMenu@if (m.SoLuong > 0)
+            {<span class="count">@m.SoLuong</span>}</a>
+    }
+</nav>

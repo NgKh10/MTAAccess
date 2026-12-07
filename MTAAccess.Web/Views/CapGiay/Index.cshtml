@@ -1,0 +1,115 @@
+@model CapGiayIndexViewModel
+@{
+    ViewData["PhuDe"] = Model.TenDonVi;
+}
+<partial name="_TabsGiayTo" model="Model.Tab" />
+@if (Model.Tab == "cap")
+{
+    <div class="panel">
+        <div class="panel-head"><h2>Đã duyệt, chờ phát vé</h2><span class="hint">Vé và tích kê in cùng số, dùng lại nhiều lần; tranh thủ được cấp thêm giấy tranh thủ có số riêng</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Học viên</th><th>Loại</th><th>Thời gian</th><th>Số vé</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.ChoCap)
+                        {
+                            var i = r.Info;
+                            var formId = "cap-" + i.DangKy.MaDk;
+                            var hetVe = r.VeTrongTu.Count == 0;
+                            <tr>
+                                <td>@Html.HocVien(i.HocVien)</td>
+                                <td>@i.Loai.TenLoai</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>
+                                    <select name="soGiay" form="@formId" aria-label="Số vé">
+                                        @foreach (var g in r.VeTrongTu)
+                                        {
+                                            <option value="@g.SoGiay">@g.SoGiay</option>
+                                        }
+                                    </select>
+                                    @if (hetVe)
+                                    {
+                                        <span class="st-err">Hết vé trong tủ</span>
+                                    }
+                                </td>
+                                <td class="act">
+                                    @if (Model.DuocCapNhat)
+                                    {
+                                        <form method="post" asp-action="Cap" id="@formId" class="inline">
+                                            <input type="hidden" name="maDk" value="@i.DangKy.MaDk" />
+                                            <button type="submit" class="btn btn-sm btn-main" disabled="@hetVe">Phát vé</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.ChoCap.Count == 0)
+                        {
+                            <tr><td colspan="5" class="empty">Không có đơn chờ phát vé.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="panel">
+        <div class="panel-head"><h2>Chờ xác nhận có mặt</h2><span class="hint">Giờ về do đại đội kiểm soát: xác nhận có mặt thì thu vé về tủ; có mặt muộn tự ghi vi phạm về muộn</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Giấy tờ</th><th>Học viên</th><th>Thời gian được phép</th><th>Ra cổng</th><th>Vào cổng</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.DangCap)
+                        {
+                            var chuaRa = i.Ra == null;
+                            <tr>
+                                <td class="mono">@i.GiayTo</td>
+                                <td>@Html.HocVien(i.HocVien)</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>@(i.Ra != null ? ThoiGian.NgayGio(i.Ra.TgGhi) : "")</td>
+                                <td>@(i.Vao != null ? ThoiGian.NgayGio(i.Vao.TgGhi) : "")</td>
+                                <td>@Html.TrangThai(i)</td>
+                                <td class="act">
+                                    @if (Model.DuocCapNhat)
+                                    {
+                                        if (i.SoGiayTranhThu != null)
+                                        {
+                                            <a class="btn btn-sm" target="_blank" asp-action="InGiayTranhThu" asp-route-id="@i.DangKy.MaDk">In giấy tranh thủ</a>
+                                        }
+                                        if (!chuaRa)
+                                        {
+                                            <form method="post" asp-action="XacNhanCoMat" class="inline">
+                                                <input type="hidden" name="maDk" value="@i.DangKy.MaDk" />
+                                                <button type="submit" class="btn btn-sm btn-main">Xác nhận có mặt</button>
+                                            </form>
+                                        }
+                                        else if (i.CapGiay != null)
+                                        {
+                                            <form method="post" asp-action="ThuHoi" class="inline" data-confirm="Học viên chưa ra cổng. Thu vé đồng nghĩa hủy lần ra ngoài này?">
+                                                <input type="hidden" name="maCap" value="@i.CapGiay.MaLanCap" />
+                                                <input type="hidden" name="xacNhanChuaRa" value="true" />
+                                                <button type="submit" class="btn btn-sm">Thu vé</button>
+                                            </form>
+                                        }
+                                        if (i.CapGiay != null)
+                                        {
+                                            <a class="btn btn-sm btn-danger" asp-action="BaoMat" asp-route-id="@i.CapGiay.SoGiay">Báo mất</a>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.DangCap.Count == 0)
+                        {
+                            <tr><td colspan="7" class="empty">Không có học viên đang ra ngoài.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

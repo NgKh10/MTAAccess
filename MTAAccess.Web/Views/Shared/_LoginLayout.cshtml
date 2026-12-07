@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "Đăng nhập") - MTA Access</title>
+    <link rel="icon" href="~/images/logo-mta.webp" type="image/webp" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <section class="login">
+        <div class="login-card">
+            <div class="login-head">
+                <div class="logo-frame"><img src="~/images/logo-mta.webp" alt="Logo Học viện Kỹ thuật Quân sự" /></div>
+                <div>
+                    <h1 class="brand-title">MTA Access</h1>
+                    <p class="brand-sub">Hệ thống thông tin quản lý ra vào cho học viên</p>
+                </div>
+            </div>
+            @RenderBody()
+            <div class="login-note">Hệ thống thử nghiệm phục vụ bài tập lớn, sử dụng dữ liệu giả lập. Không phải hệ thống đang vận hành chính thức của Học viện Kỹ thuật quân sự.</div>
+        </div>
+    </section>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

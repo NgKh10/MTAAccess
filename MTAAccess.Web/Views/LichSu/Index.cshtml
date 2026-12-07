@@ -1,0 +1,88 @@
+@model LichSuIndexViewModel
+@{
+    ViewData["PhuDe"] = "Lịch sử thực hiện ra vào theo giấy đã cấp và lượt ghi nhận tại cổng";
+    var l = Model.Loc;
+    var thamSo = new { tuNgay = l.TuNgay, denNgay = l.DenNgay, donVi = l.DonVi, loai = l.Loai, ketQua = l.KetQua, tuKhoa = l.TuKhoa };
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="panel">
+    <form method="get" asp-action="Index" class="toolbar">
+        <label for="TuNgay">Từ</label>
+        <input type="date" id="TuNgay" name="TuNgay" value="@l.TuNgay?.ToString("yyyy-MM-dd")" />
+        <label for="DenNgay">đến</label>
+        <input type="date" id="DenNgay" name="DenNgay" value="@l.DenNgay?.ToString("yyyy-MM-dd")" />
+        @if (Model.CacDonVi.Count > 1)
+        {
+            <select name="DonVi" asp-items="Model.CacDonVi" aria-label="Đơn vị"><option value="">Tất cả đơn vị</option></select>
+        }
+        <select name="Loai" asp-items="Model.CacLoai" aria-label="Loại ra ngoài"><option value="">Tất cả loại</option></select>
+        <select name="KetQua" aria-label="Kết quả">
+            <option value="">Tất cả kết quả</option>
+            <option value="dung" selected="@(l.KetQua == "dung")">Về đúng giờ</option>
+            <option value="muon" selected="@(l.KetQua == "muon")">Về muộn, quá giờ</option>
+            <option value="khong" selected="@(l.KetQua == "khong")">Có giấy, không ra</option>
+        </select>
+        <input type="text" name="TuKhoa" value="@l.TuKhoa" maxlength="50" placeholder="Mã hoặc tên học viên" aria-label="Mã hoặc tên học viên" />
+        <button type="submit" class="btn">Lọc</button>
+        <span class="sp"></span>
+        <a class="btn" asp-action="XuatCsv" asp-all-route-data="@(PhanTrangInfo.Tu(Model.Trang, "XuatCsv", thamSo).ThamSo.ToDictionary(k => k.Key, k => k.Value ?? ""))">Xuất CSV</a>
+    </form>
+    <div class="summary-line">
+        <span>Số lượt ra ngoài: <b>@Model.TongSo</b></span>
+        <span>Về đúng giờ: <b>@Model.DungGio</b></span>
+        <span>Về muộn: <b>@Model.VeMuon</b></span>
+        <span>Có giấy, không ra: <b>@Model.KhongRa</b></span>
+    </div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Ngày</th><th>Học viên</th><th>Lớp</th><th>Loại</th><th>Nơi đến</th><th>Được phép</th><th>Ra</th><th>Vào</th><th>Số giấy</th><th>Kết quả</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Trang.Muc)
+                    {
+                        var dk = i.DangKy;
+                        <tr>
+                            <td>@ThoiGian.Ngay(dk.TgDi)</td>
+                            <td>@Html.HocVien(i.HocVien, coDonVi: false)<div class="muted">@i.HocVien.MaHv</div></td>
+                            <td>@Model.TenLop.GetValueOrDefault(i.MaLop)</td>
+                            <td>@i.Loai.TenLoai</td>
+                            <td>@dk.NoiDen</td>
+                            <td>@ThoiGian.Gio(dk.TgDi) - @ThoiGian.Gio(dk.TgVe)</td>
+                            <td>@ThoiGian.Gio(i.Ra?.TgGhi)</td>
+                            <td>@(i.Vao == null ? "" : i.Vao.TgGhi.Date != dk.TgDi.Date ? ThoiGian.NgayGio(i.Vao.TgGhi) : ThoiGian.Gio(i.Vao.TgGhi))</td>
+                            <td class="mono">@i.Giay?.SoGiay</td>
+                            <td>
+                                @if (i.TrangThai == TrangThaiDangKy.KhongRa)
+                                {
+                                    <span class="st-err">Không ra</span>
+                                }
+                                else if (i.TrangThai == TrangThaiDangKy.QuaGio)
+                                {
+                                    @Html.TrangThai(i)
+                                }
+                                else if (i.Vao == null)
+                                {
+                                    <span class="muted">Đang ở ngoài</span>
+                                }
+                                else if (i.PhutMuon > 0)
+                                {
+                                    <span class="st-err">Muộn @ThoiGian.ThoiLuong(i.PhutMuon)</span>
+                                }
+                                else
+                                {
+                                    <span class="st-ok">Đúng giờ</span>
+                                }
+                            </td>
+                            <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@dk.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                        </tr>
+                    }
+                    @if (Model.Trang.Muc.Count == 0)
+                    {
+                        <tr><td colspan="11" class="empty">Không có dữ liệu trong khoảng thời gian đã chọn.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pagination" model="PhanTrangInfo.Tu(Model.Trang, nameof(Index), thamSo)" />
+</div>

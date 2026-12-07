@@ -1,0 +1,10 @@
+@{
+    var tb = ThongBao.Lay(TempData);
+}
+@if (tb is { } t)
+{
+    var css = t.Loai switch { LoaiThongBao.Loi => "msg-err", LoaiThongBao.CanhBao => "msg-warn", _ => "msg-ok" };
+    <div class="toast" data-tu-an="@(t.Loai == LoaiThongBao.ThanhCong ? "1" : "0")" role="status">
+        <div class="msg @css">@t.NoiDung</div>
+    </div>
+}

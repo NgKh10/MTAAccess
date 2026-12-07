@@ -1,0 +1,9 @@
+@* Thanh thẻ (tab) dạng liên kết GET: mỗi thẻ là một trạng thái của trang, có thể đánh dấu và quay lại. *@
+@model TabInfo
+<div class="tabs no-print">
+    @foreach (var (ma, ten) in Model.Cac)
+    {
+        var d = new Dictionary<string, string?>(Model.ThamSo) { ["tab"] = ma };
+        <a href="@Url.Action(Model.Action, d)" class="@(ma == Model.Hien ? "active" : null)">@ten</a>
+    }
+</div>

@@ -1,0 +1,43 @@
+@model DonViFormViewModel
+@{
+    ViewData["Title"] = Model.LaSua ? "Sửa đơn vị" : "Thêm đơn vị";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Luu">
+            <input type="hidden" asp-for="LaSua" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f">
+                    <label asp-for="MaDv">Mã đơn vị <span class="req">*</span></label>
+                    <input asp-for="MaDv" readonly="@Model.LaSua" maxlength="10" />
+                    <span asp-validation-for="MaDv"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="TenDv">Tên đơn vị <span class="req">*</span></label>
+                    <input asp-for="TenDv" maxlength="60" />
+                    <span asp-validation-for="TenDv"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="CapDv"></label>
+                    <select asp-for="CapDv">
+                        @foreach (var c in Enum.GetValues<CapDonVi>())
+                        {
+                            <option value="@c" selected="@(c == Model.CapDv)">@c.Ten()</option>
+                        }
+                    </select>
+                </div>
+                <div class="f">
+                    <label asp-for="MaDvCha"></label>
+                    <select asp-for="MaDvCha" asp-items="Model.CacDonViCha"><option value=""></option></select>
+                    <span asp-validation-for="MaDvCha"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

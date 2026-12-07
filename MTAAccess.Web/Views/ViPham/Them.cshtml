@@ -1,0 +1,55 @@
+@model ViPhamFormViewModel
+@{
+    ViewData["Title"] = "Ghi nhận vi phạm";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Them">
+            <input type="hidden" asp-for="QuayLai" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f full">
+                    <label asp-for="MaHv">Học viên <span class="req">*</span></label>
+                    <input asp-for="MaHv" list="ds-hoc-vien" placeholder="Nhập mã học viên" autocomplete="off" />
+                    <datalist id="ds-hoc-vien">
+                        @foreach (var (ma, ten) in Model.GoiYHocVien)
+                        {
+                            <option value="@ma">@ten</option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="MaHv"></span>
+                </div>
+                <div class="f full">
+                    <label asp-for="TenViPham">Tên vi phạm <span class="req">*</span></label>
+                    <input asp-for="TenViPham" list="ds-vi-pham" maxlength="200" autocomplete="off" />
+                    <datalist id="ds-vi-pham">
+                        @foreach (var (ten, _) in GoiYViPham.TatCa)
+                        {
+                            <option value="@ten"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="TenViPham"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="MucDo">Mức độ <span class="req">*</span></label>
+                    <select asp-for="MucDo">
+                        @foreach (var m in new[] { MucDoViPham.Nhe, MucDoViPham.TrungBinh, MucDoViPham.NghiemTrong })
+                        {
+                            <option value="@m">@m.Ten()</option>
+                        }
+                    </select>
+                </div>
+                <div class="f">
+                    <label asp-for="Tg"></label>
+                    <input asp-for="Tg" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                    <span asp-validation-for="Tg"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" href="@(Model.QuayLai ?? Url.Action("Index", new { tab = "vp" }))">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,45 @@
+@model CongIndexViewModel
+@{
+    var r = Model.KetQuaKiemTra!;
+}
+@if (!r.HopLe)
+{
+    <div class="msg msg-err"><b>Không hợp lệ.</b> @r.LyDoKhongHopLe</div>
+    @if (Model.DuocGhi && r.MaHvGhiViPham != null)
+    {
+        <a class="btn" asp-controller="ViPham" asp-action="Them" asp-route-maHv="@r.MaHvGhiViPham" asp-route-tenViPham="@TenViPham.KhongCoTrongDanhSach">Ghi vi phạm</a>
+    }
+}
+else
+{
+    var i = r.Info!;
+    var h = i.HocVien;
+    if (!string.IsNullOrEmpty(r.CanhBao))
+    {
+        <div class="msg @(r.CanhBaoNghiemTrong ? "msg-err" : "msg-warn")">@r.CanhBao</div>
+    }
+    <div class="kv">
+        <div>Học viên</div><div><b>@h.CapBac?.TenCapBac @h.HoTen</b> (@h.MaHv)</div>
+        <div>Đơn vị</div><div>@r.TenLop - @r.TenDaiDoi</div>
+        <div>Giấy tờ</div><div><b class="mono">@i.GiayTo</b></div>
+        <div>Loại ra ngoài</div><div>@i.Loai.TenLoai</div>
+        <div>Được phép</div><div>@ThoiGian.NgayGio(i.DangKy.TgDi) đến @ThoiGian.NgayGio(i.DangKy.TgVe) <span class="muted">(giờ có mặt do đại đội kiểm soát)</span></div>
+        <div>Nơi đến</div><div>@i.DangKy.NoiDen</div>
+        <div>Đã ra lúc</div><div>@(i.Ra == null ? "-" : ThoiGian.NgayGio(i.Ra.TgGhi))</div>
+    </div>
+    @if (Model.DuocGhi)
+    {
+        <form method="post" asp-action="Ghi">
+            <input type="hidden" name="MaDk" value="@i.DangKy.MaDk" />
+            <input type="hidden" name="Huong" value="@((int)r.Huong)" />
+            <input type="hidden" name="Ma" value="@Model.Ma" />
+            <div class="mt"><label><input type="checkbox" name="DatYeuCau" value="true" checked /> Đạt yêu cầu lễ tiết, tác phong, đồ dùng mang theo</label></div>
+            <input type="hidden" name="DatYeuCau" value="false" />
+            <div class="form-actions" style="justify-content:flex-start">
+                <button type="submit" class="btn btn-main" disabled="@r.BiChan">@(r.Huong == HuongRaVao.Ra ? "Xác nhận ra cổng" : "Xác nhận vào cổng")</button>
+                <a class="btn" asp-controller="ViPham" asp-action="Them" asp-route-maHv="@h.MaHv">Ghi vi phạm</a>
+                <a class="btn" asp-action="Index">Bỏ qua</a>
+            </div>
+        </form>
+    }
+}

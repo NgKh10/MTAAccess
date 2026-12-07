@@ -1,0 +1,13 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_LoginLayout";
+}
+<div class="panel error-page">
+    <div class="panel-body">
+        @if (Layout == "_LoginLayout")
+        {
+            <h2>@ViewData["Title"]</h2>
+        }
+        <div class="msg msg-err">@ViewData["NoiDung"]</div>
+        <a class="btn" href="~/">Về trang làm việc</a>
+    </div>
+</div>

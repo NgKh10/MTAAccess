@@ -1,0 +1,6 @@
+@model DeXuat
+<span class="@Model.Css">@Model.VanBan</span>
+@if (Model.CanCu.Count > 0)
+{
+    <div class="muted">@string.Join("; ", Model.CanCu)</div>
+}

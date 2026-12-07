@@ -1,0 +1,26 @@
+@model BaoCaoViewModel
+@{
+    ViewData["PhuDe"] = $"Số liệu từ {ThoiGian.Ngay(Model.TuNgay)} đến {ThoiGian.Ngay(Model.DenNgay)}";
+    var khoang = new Dictionary<string, string?> { ["tuNgay"] = Model.TuNgay.ToString("yyyy-MM-dd"), ["denNgay"] = Model.DenNgay.ToString("yyyy-MM-dd") };
+    var tabs = new TabInfo(Model.Tab, [("dv", "Tổng hợp theo đơn vị"), ("loai", "Theo loại ra ngoài"), ("vp", "Học viên vi phạm"), ("giay", "Sử dụng giấy tờ")], "Index", khoang);
+}
+<partial name="_Tabs" model="tabs" />
+<div class="panel">
+    <form method="get" asp-action="Index" class="toolbar">
+        <input type="hidden" name="tab" value="@Model.Tab" />
+        <label for="tuNgay">Từ ngày</label>
+        <input type="date" id="tuNgay" name="tuNgay" value="@Model.TuNgay.ToString("yyyy-MM-dd")" />
+        <label for="denNgay">đến</label>
+        <input type="date" id="denNgay" name="denNgay" value="@Model.DenNgay.ToString("yyyy-MM-dd")" />
+        <button type="submit" class="btn">Xem</button>
+        <button type="submit" name="nhanh" value="7" class="btn btn-sm">7 ngày</button>
+        <button type="submit" name="nhanh" value="30" class="btn btn-sm">30 ngày</button>
+        <button type="submit" name="nhanh" value="thang" class="btn btn-sm">Tháng này</button>
+        <span class="sp"></span>
+        <a class="btn" target="_blank" asp-action="In" asp-route-tab="@Model.Tab" asp-all-route-data="khoang!">In báo cáo</a>
+        <a class="btn" asp-action="XuatCsv" asp-route-tab="@Model.Tab" asp-all-route-data="khoang!">Xuất CSV</a>
+    </form>
+    <div class="panel-body flush">
+        <div class="tablewrap"><partial name="_BangBaoCao" model="Model" /></div>
+    </div>
+</div>

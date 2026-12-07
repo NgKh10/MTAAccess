@@ -1,0 +1,85 @@
+@model DanhSachDeNghiIndexViewModel
+@{
+    ViewData["PhuDe"] = $"{Model.TenLop} - {Model.TenDaiDoi}. Quân số lớp: {Model.QuanSoLop}" + (Model.ChiTieu is { } ct ? $". Chỉ tiêu ra ngoài mỗi ngày: {ct.GioiHan} người (năm thứ {ct.NamThu}, {ct.TyLe:0.#}%)" : "");
+}
+@section ThaoTac {
+    @if (Model.DuocSua)
+    {
+        <a class="btn btn-main" asp-controller="DangKy" asp-action="Them">Thêm đơn</a>
+    }
+}
+@{
+    var tabs = new TabInfo(Model.Tab, [("nhap", $"Đơn đang lập ({Model.SoNhap})"), ("gui", $"Đã gửi trong 30 ngày ({Model.SoDaGui})")],
+        ThamSoThem: new Dictionary<string, string?> { ["maLop"] = Model.MaLop });
+}
+<partial name="_Tabs" model="tabs" />
+<div class="panel">
+    <div class="panel-head">
+        <h2>@(Model.Tab == "nhap" ? "Đơn đang lập, chưa gửi Đại đội" : "Đơn đã gửi")</h2>
+        @if (Model.CacLop.Count > 0)
+        {
+            <form method="get" asp-action="Index" class="inline">
+                <input type="hidden" name="tab" value="@Model.Tab" />
+                <label for="maLop">Lớp</label>
+                <select id="maLop" name="maLop" asp-items="Model.CacLop" data-auto-submit></select>
+                <noscript><button type="submit" class="btn">Xem</button></noscript>
+            </form>
+        }
+    </div>
+    @if (Model.DuocSua && Model.DangKys.Count > 0)
+    {
+        <div class="toolbar">
+            <span class="hint">Lớp gửi một lần tất cả đơn đang lập. Sau khi gửi, lớp không sửa được đơn.</span>
+            <span class="sp"></span>
+            <form method="post" asp-action="Gui" class="inline" data-confirm="Gửi @Model.DangKys.Count đơn lên Đại đội?">
+                <button type="submit" class="btn btn-main">Gửi Đại đội</button>
+            </form>
+        </div>
+    }
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>TT</th><th>Học viên</th><th>Loại</th><th>Nơi đến</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                    @{ var k = 0; }
+                    @foreach (var i in Model.DangKys)
+                    {
+                        k++;
+                        <tr>
+                            <td class="c">@k</td>
+                            <td>@Html.HocVien(i.HocVien, coDonVi: false)<div class="muted">@i.HocVien.MaHv</div></td>
+                            <td>@i.Loai.TenLoai@if (i.SoGiayTranhThu != null) {<div class="muted">Giấy NP @i.SoGiayTranhThu</div>}</td>
+                            <td>@i.DangKy.NoiDen</td>
+                            <td>@Html.ThoiGianDk(i.DangKy)</td>
+                            <td>@i.DangKy.LyDo</td>
+                            <td>
+                                @Html.TrangThai(i)
+                                @if (!string.IsNullOrEmpty(i.LyDoTuChoi))
+                                {
+                                    <div class="muted">@i.LyDoTuChoi</div>
+                                }
+                            </td>
+                            <td class="act">
+                                @if (Model.DuocSua)
+                                {
+                                    <a class="btn btn-sm" asp-controller="DangKy" asp-action="Sua" asp-route-id="@i.DangKy.MaDk">Sửa</a>
+                                    <form method="post" asp-controller="DangKy" asp-action="Xoa" asp-route-id="@i.DangKy.MaDk" class="inline" data-confirm="Xóa đơn của @i.HocVien.HoTen?">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Chi tiết</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.DangKys.Count == 0)
+                    {
+                        <tr><td colspan="8" class="empty">@(Model.Tab == "nhap" ? "Lớp không có đơn đang lập." : "Chưa có đơn đã gửi trong 30 ngày.")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

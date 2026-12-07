@@ -1,0 +1,35 @@
+@model PhanTrangInfo
+@{
+    string Link(int trang)
+    {
+        var d = new Dictionary<string, string?>(Model.ThamSo) { ["trang"] = trang.ToString() };
+        return Url.Action(Model.Action, d) ?? "#";
+    }
+    var tu = Math.Max(1, Model.Trang - 3);
+    var den = Math.Min(Model.SoTrang, Model.Trang + 3);
+}
+@if (Model.SoTrang > 1 || Model.TongSo > 0)
+{
+    <div class="pager no-print">
+        <span>Tổng số: <b>@Model.TongSo</b> dòng, trang @Model.Trang/@Model.SoTrang</span>
+        <span class="sp"></span>
+        @if (Model.SoTrang > 1)
+        {
+            <a href="@Link(1)" class="@(Model.Trang == 1 ? "off" : null)" aria-label="Trang đầu">&laquo;</a>
+            <a href="@Link(Model.Trang - 1)" class="@(Model.Trang == 1 ? "off" : null)" aria-label="Trang trước">&lsaquo;</a>
+            @for (var i = tu; i <= den; i++)
+            {
+                if (i == Model.Trang)
+                {
+                    <span class="cur">@i</span>
+                }
+                else
+                {
+                    <a href="@Link(i)">@i</a>
+                }
+            }
+            <a href="@Link(Model.Trang + 1)" class="@(Model.Trang == Model.SoTrang ? "off" : null)" aria-label="Trang sau">&rsaquo;</a>
+            <a href="@Link(Model.SoTrang)" class="@(Model.Trang == Model.SoTrang ? "off" : null)" aria-label="Trang cuối">&raquo;</a>
+        }
+    </div>
+}

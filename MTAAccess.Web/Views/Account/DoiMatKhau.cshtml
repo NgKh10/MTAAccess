@@ -1,0 +1,34 @@
+@model DoiMatKhauViewModel
+@{
+    ViewData["Title"] = "Đổi mật khẩu";
+    ViewData["PhuDe"] = "Mật khẩu mới tối thiểu 6 ký tự, có chữ và số.";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="DoiMatKhau">
+            <partial name="_ThongBaoKetQua" />
+            <div class="form" style="grid-template-columns:1fr">
+                <div class="f">
+                    <label asp-for="MatKhauCu"></label>
+                    <input asp-for="MatKhauCu" autocomplete="current-password" />
+                    <span asp-validation-for="MatKhauCu"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="MatKhauMoi"></label>
+                    <input asp-for="MatKhauMoi" autocomplete="new-password" />
+                    <span asp-validation-for="MatKhauMoi"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="NhapLai"></label>
+                    <input asp-for="NhapLai" autocomplete="new-password" />
+                    <span asp-validation-for="NhapLai"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-controller="Dashboard" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

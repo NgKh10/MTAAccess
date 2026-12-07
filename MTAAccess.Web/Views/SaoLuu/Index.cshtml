@@ -1,0 +1,87 @@
+@model SaoLuuIndexViewModel
+@inject IPhanQuyenService Quyen
+@{
+    ViewData["PhuDe"] = "Sao lưu toàn bộ cơ sở dữ liệu; phục hồi bắt buộc ghi lý do và được ghi nhật ký";
+    var sua = await Quyen.DuocCapNhatAsync(MaMoDun.M15);
+    static string CoTep(long n) => n > 1048576 ? (n / 1048576.0).ToString("0.00") + " MB" : Math.Max(1, (int)Math.Round(n / 1024.0)) + " KB";
+}
+<div class="panel">
+    @if (sua)
+    {
+        <div class="toolbar">
+            <form method="post" asp-action="Tao" class="flex">
+                <input type="text" name="ghiChu" maxlength="200" placeholder="Ghi chú cho bản sao lưu" style="min-width:280px" aria-label="Ghi chú" />
+                <button type="submit" class="btn btn-main">Sao lưu ngay</button>
+            </form>
+            <a class="btn" asp-action="XuatHienTai">Tải bản hiện tại về máy</a>
+            <span class="sp"></span>
+            <form method="post" asp-action="TuDong" class="flex">
+                <input type="hidden" name="bat" value="@(Model.TuDongSaoLuu ? "false" : "true")" />
+                <span class="muted">Tự động sao lưu mỗi ngày khi có người đăng nhập: <b>@(Model.TuDongSaoLuu ? "đang bật" : "đang tắt")</b></span>
+                <button type="submit" class="btn btn-sm">@(Model.TuDongSaoLuu ? "Tắt" : "Bật")</button>
+            </form>
+        </div>
+    }
+    <div class="summary-line">
+        <span>Chế độ dữ liệu: <b>@Model.CheDoDuLieu</b></span>
+        <span>Giữ tối đa @Model.SoBanToiDa bản sao lưu trên máy chủ, bản cũ nhất bị thay thế</span>
+        <span>Mỗi bản kèm mã băm SHA-256 để phát hiện tệp bị sửa</span>
+    </div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th class="num">Số</th><th>Thời điểm</th><th>Người thực hiện</th><th>Ghi chú</th><th class="num">Kích thước</th><th>Toàn vẹn</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.BanSaoLuu)
+                    {
+                        <tr>
+                            <td class="num">@b.So</td>
+                            <td>@ThoiGian.NgayGio(b.Tg)</td>
+                            <td class="mono">@b.NguoiThucHien</td>
+                            <td>@b.GhiChu</td>
+                            <td class="num">@CoTep(b.KichThuoc)</td>
+                            <td>@(b.ToanVen ? MtaHtml.Span("st-ok", "Hợp lệ") : MtaHtml.Span("st-err", "Sai mã băm"))</td>
+                            <td class="act">
+                                @if (sua)
+                                {
+                                    <a class="btn btn-sm" asp-action="TaiVe" asp-route-id="@b.So">Tải về</a>
+                                    if (b.ToanVen)
+                                    {
+                                        <a class="btn btn-sm btn-main" asp-action="XacNhan" asp-route-hanhDong="phuc_hoi" asp-route-so="@b.So">Phục hồi</a>
+                                    }
+                                    <form method="post" asp-action="Xoa" asp-route-id="@b.So" class="inline" data-confirm="Xóa bản sao lưu số @b.So?">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.BanSaoLuu.Count == 0)
+                    {
+                        <tr><td colspan="7" class="empty">Chưa có bản sao lưu.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@if (sua)
+{
+    <div class="cols">
+        <div class="panel">
+            <div class="panel-head"><h2>Phục hồi từ tệp</h2></div>
+            <div class="panel-body">
+                <form method="post" asp-action="PhucHoiTuTep" enctype="multipart/form-data" data-confirm="Phục hồi dữ liệu từ tệp đã chọn? Dữ liệu hiện tại sẽ được thay thế (hệ thống tự sao lưu trước).">
+                    <div class="form" style="grid-template-columns:1fr">
+                        <div class="f"><label for="tep">Tệp sao lưu (.json) <span class="req">*</span></label><input type="file" id="tep" name="tep" accept=".json,application/json" required /></div>
+                        <div class="f"><label for="lyDoTep">Lý do <span class="req">*</span></label><input type="text" id="lyDoTep" name="lyDo" maxlength="200" required /></div>
+                    </div>
+                    <div class="form-actions" style="justify-content:flex-start"><button type="submit" class="btn btn-main">Phục hồi</button></div>
+                </form>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Khôi phục dữ liệu mẫu</h2></div>
+        </div>
+    </div>
+}

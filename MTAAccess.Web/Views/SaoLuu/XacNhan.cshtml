@@ -1,0 +1,25 @@
+@model XacNhanLyDoViewModel
+@{
+    ViewData["Title"] = Model.HanhDong == "phuc_hoi" ? "Phục hồi bản sao lưu số " + Model.So : "Khôi phục dữ liệu mẫu";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <p style="margin-top:0">@Model.NoiDung</p>
+        <form method="post" asp-action="XacNhan">
+            <input type="hidden" asp-for="HanhDong" />
+            <input type="hidden" asp-for="So" />
+            <input type="hidden" asp-for="NoiDung" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="f">
+                <label asp-for="LyDo">Lý do (bắt buộc)</label>
+                <textarea asp-for="LyDo" maxlength="200"></textarea>
+                <span asp-validation-for="LyDo"></span>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-danger">Thực hiện</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

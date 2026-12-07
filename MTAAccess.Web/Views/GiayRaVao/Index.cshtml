@@ -1,0 +1,72 @@
+@model KhoGiayViewModel
+@{
+    ViewData["PhuDe"] = Model.TenDonVi;
+    var dm = Model.DinhMuc;
+}
+<partial name="~/Views/CapGiay/_TabsGiayTo.cshtml" model="@("kho")" />
+<div class="panel">
+    <form method="get" asp-action="Index" class="toolbar">
+        @if (Model.CacDaiDoi.Count > 1)
+        {
+            <label for="maDv">Đơn vị</label>
+            <select id="maDv" name="maDv" asp-items="Model.CacDaiDoi" data-auto-submit></select>
+            <noscript><button type="submit" class="btn">Xem</button></noscript>
+        }
+        <span class="sp"></span>
+    </form>
+    @if (Model.DuocCapNhat && Model.ThieuVe)
+    {
+        <form method="post" asp-action="BoSung" class="toolbar">
+            <input type="hidden" name="maDv" value="@Model.MaDv" />
+            <span class="st-err">Thiếu @dm!.ConThieu vé so với định mức.</span>
+            <button type="submit" class="btn btn-main">Bổ sung vé theo định mức</button>
+        </form>
+    }
+    @if (dm != null)
+    {
+        <div class="summary-line">
+            <span>Quân số: <b>@dm.QuanSo</b></span>
+            <span>Năm thứ: <b>@dm.NamThu</b></span>
+            <span>Tỷ lệ: <b>@dm.TyLe.ToString("0.#")%</b></span>
+            <span>Định mức: <b>@dm.DinhMuc</b> vé</span>
+            <span>Đang có: <b class="@(Model.ThieuVe ? "st-err" : null)">@dm.HienCo</b></span>
+            <span>Trong tủ: <b>@Model.Dem(TrangThaiGiay.TrongKho)</b></span>
+            <span>Đang cấp: <b>@Model.Dem(TrangThaiGiay.DangCap)</b></span>
+            <span>Mất: <b>@Model.Dem(TrangThaiGiay.Mat)</b></span>
+        </div>
+    }
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Số vé</th><th>Trạng thái vé</th><th>Tích kê</th><th>Lần cấp gần nhất</th><th>Học viên</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Giay)
+                    {
+                        var g = r.Giay;
+                        <tr>
+                            <td class="mono">@g.SoGiay</td>
+                            <td class="@(g.TrangThai == TrangThaiGiay.Mat ? "st-err" : g.TrangThai == TrangThaiGiay.DangCap ? "st-wait" : null)">@g.TrangThai.Ten()</td>
+                            <td>@g.TrangThaiTichKe.Ten()</td>
+                            <td>@if (r.LanCapCuoi != null)
+                                {@ThoiGian.NgayGio(r.LanCapCuoi) <span class="muted">(@r.SoLanCap lần)</span>}</td>
+                            <td>@if (r.HocVien != null)
+                                {@Html.HocVien(r.HocVien, coDonVi: false)}</td>
+                            <td class="act">
+                                @if (Model.DuocCapNhat && g.TrangThai == TrangThaiGiay.Mat)
+                                {
+                                    <form method="post" asp-action="TimThay" asp-route-id="@g.SoGiay" asp-route-maDv="@Model.MaDv" class="inline">
+                                        <button type="submit" class="btn btn-sm">Đã tìm thấy</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Giay.Count == 0)
+                    {
+                        <tr><td colspan="6" class="empty">Tủ chưa có vé.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

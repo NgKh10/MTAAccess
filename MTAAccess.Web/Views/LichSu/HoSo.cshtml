@@ -1,0 +1,70 @@
+@model HoSoHocVienViewModel
+@{
+    var h = Model.HocVien;
+    ViewData["Title"] = "Hồ sơ ra vào của học viên";
+    ViewData["PhuDe"] = $"{h.HoTen} ({h.MaHv})";
+}
+<div class="panel">
+    <div class="panel-body flush">
+        <div class="kv">
+            <div>Họ tên</div><div>@h.CapBac?.TenCapBac @h.HoTen - @h.ChucVu?.TenChucVu</div>
+            <div>Mã học viên</div><div>@h.MaHv</div>
+            <div>Đơn vị</div><div>@Model.TenLop, @Model.TenDaiDoi</div>
+            <div>Trong tháng này</div><div>Ra ngoài @Model.RaNgoaiThangNay lần, tranh thủ @Model.TranhThuThangNay lần; vi phạm 30 ngày gần nhất: @Model.ViPham30Ngay</div>
+        </div>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-head"><h2>Các lần đăng ký (@Model.TongDangKy)</h2><span class="hint">Hiển thị @Model.DangKys.Count lần gần nhất</span></div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Ngày đi</th><th>Loại</th><th>Nơi đến</th><th>Ra cổng</th><th>Vào cổng</th><th>Kết quả</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.DangKys)
+                    {
+                        <tr>
+                            <td>@ThoiGian.NgayGio(i.DangKy.TgDi)</td>
+                            <td>@i.Loai.TenLoai</td>
+                            <td>@i.DangKy.NoiDen</td>
+                            <td>@ThoiGian.NgayGio(i.Ra?.TgGhi)</td>
+                            <td>@ThoiGian.NgayGio(i.Vao?.TgGhi)</td>
+                            <td>@Html.TrangThai(i)@if (i.PhutMuon > 0)
+                                {<div class="st-err">muộn @ThoiGian.ThoiLuong(i.PhutMuon)</div>}</td>
+                            <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Chi tiết</a></td>
+                        </tr>
+                    }
+                    @if (Model.DangKys.Count == 0)
+                    {
+                        <tr><td colspan="7" class="empty">Không có dữ liệu.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-head"><h2>Vi phạm (@Model.ViPhams.Count)</h2></div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Thời gian</th><th>Vi phạm</th><th>Mức độ</th><th>Người ghi</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.ViPhams)
+                    {
+                        <tr>
+                            <td>@ThoiGian.NgayGio(v.Tg)</td>
+                            <td>@v.TenViPham</td>
+                            <td>@v.MucDo.Ten()</td>
+                            <td>@v.TenNd</td>
+                        </tr>
+                    }
+                    @if (Model.ViPhams.Count == 0)
+                    {
+                        <tr><td colspan="4" class="empty">Không có vi phạm.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

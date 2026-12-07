@@ -1,0 +1,27 @@
+@model DanhMucTenFormViewModel
+@{
+    ViewData["Title"] = (Model.LaSua ? "Sửa " : "Thêm ") + Model.TieuDe;
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Ten">
+            <input type="hidden" asp-for="Loai" />
+            <input type="hidden" asp-for="Ma" />
+            <input type="hidden" asp-for="LaSua" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f"><label>Mã</label><input value="@(Model.LaSua ? Model.Ma.ToString() : "tự động")" readonly /></div>
+                <div class="f">
+                    <label asp-for="Ten">Tên @Model.TieuDe <span class="req">*</span></label>
+                    <input asp-for="Ten" maxlength="40" />
+                    <span asp-validation-for="Ten"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index" asp-route-tab="@Model.Loai">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

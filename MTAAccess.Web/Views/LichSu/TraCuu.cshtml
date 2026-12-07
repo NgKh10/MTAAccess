@@ -1,0 +1,34 @@
+@model TraCuuViewModel
+@{
+    ViewData["Title"] = "Tra cứu học viên";
+    ViewData["PhuDe"] = string.IsNullOrEmpty(Model.TuKhoa) ? "Nhập mã hoặc họ tên học viên" : $"Kết quả cho \"{Model.TuKhoa}\"";
+}
+<div class="panel">
+    <form method="get" asp-action="TraCuu" class="toolbar">
+        <input type="text" name="tuKhoa" value="@Model.TuKhoa" maxlength="60" placeholder="Mã hoặc họ tên học viên" aria-label="Từ khóa" data-autofocus />
+        <button type="submit" class="btn btn-main">Tra cứu</button>
+    </form>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Mã học viên</th><th>Họ tên</th><th>Lớp</th><th>Đại đội</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var h in Model.KetQua)
+                    {
+                        <tr>
+                            <td class="mono">@h.MaHv</td>
+                            <td>@h.HoTen</td>
+                            <td>@Model.TenLop.GetValueOrDefault(h.MaLop)</td>
+                            <td>@Model.TenDaiDoi.GetValueOrDefault(h.MaLop)</td>
+                            <td class="act"><a class="btn btn-sm" asp-action="HoSo" asp-route-maHv="@h.MaHv">Hồ sơ</a></td>
+                        </tr>
+                    }
+                    @if (Model.KetQua.Count == 0)
+                    {
+                        <tr><td colspan="5" class="empty">Không tìm thấy học viên trong phạm vi quản lý.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

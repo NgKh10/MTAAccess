@@ -1,0 +1,29 @@
+@model QuyetDinhViewModel
+@{
+    var canhBao = ViewData["CanhBao"] as IReadOnlyList<string> ?? Array.Empty<string>();
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <div class="msg msg-warn">
+            Có @canhBao.Count đăng ký hệ thống không đề nghị duyệt:
+            <ul>
+                @foreach (var c in canhBao)
+                {
+                    <li>@c</li>
+                }
+            </ul>
+        </div>
+        <form method="post" asp-action="QuyetDinh">
+            @foreach (var id in Model.MaDk)
+            {
+                <input type="hidden" name="MaDk" value="@id" />
+            }
+            <input type="hidden" name="DongY" value="true" />
+            <input type="hidden" name="BoQuaDeXuat" value="true" />
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Quay lại</a>
+                <button type="submit" class="btn btn-main">Vẫn duyệt tất cả các mục đã chọn</button>
+            </div>
+        </form>
+    </div>
+</div>

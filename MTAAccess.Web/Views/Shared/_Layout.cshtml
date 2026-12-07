@@ -1,0 +1,51 @@
+@{
+    var maMoDun = ViewData["MoDun"] as string
+                  ?? Context.GetEndpoint()?.Metadata.GetOrderedMetadata<QuyenMoDunAttribute>().FirstOrDefault()?.MaMoDun;
+    var moDun = DanhMucMoDun.Tim(maMoDun);
+    var tieuDe = ViewData["Title"] as string ?? moDun?.TieuDe ?? "MTA Access";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@tieuDe - MTA Access</title>
+    <link rel="icon" href="~/images/logo-mta.webp" type="image/webp" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app">
+        <aside>
+            <div class="brand-panel">
+                <img src="~/images/logo-mta.webp" alt="Logo Học viện Kỹ thuật Quân sự" />
+                <div>
+                    <div class="brand-title">MTA Access</div>
+                    <small>Học viện Kỹ thuật quân sự</small>
+                </div>
+            </div>
+            @await Component.InvokeAsync("SidebarMenu", new { moDunHienTai = maMoDun })
+        </aside>
+
+        <main>
+            <partial name="_Header" model="moDun" />
+            <div class="content">
+                <div class="page-head">
+                    <div>
+                        <h1>@tieuDe</h1>
+                        @if (ViewData["PhuDe"] is string phuDe && phuDe.Length > 0)
+                        {
+                            <div class="sub">@phuDe</div>
+                        }
+                    </div>
+                    <div class="no-print flex">@await RenderSectionAsync("ThaoTac", required: false)</div>
+                </div>
+                <partial name="_Notification" />
+                @RenderBody()
+            </div>
+            <partial name="_Footer" />
+        </main>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

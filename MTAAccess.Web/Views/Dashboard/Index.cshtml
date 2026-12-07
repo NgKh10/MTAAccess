@@ -1,0 +1,82 @@
+@model DashboardViewModel
+@{
+    ViewData["PhuDe"] = $"{Model.TenDonVi} - ngày {Model.HomNay:dd/MM/yyyy}";
+}
+<div class="cols-3-2">
+    <div class="panel">
+        <div class="panel-head"><h2>Công việc cần xử lý</h2></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Nội dung</th><th class="num">Số lượng</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.CongViec)
+                        {
+                            <tr>
+                                <td>@c.NoiDung</td>
+                                <td class="num"><b class="@(c.CanChuY ? "st-wait" : null)">@c.SoLuong</b></td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="@c.Controller" asp-action="Index" asp-route-tab="@c.Tab">Mở</a></td>
+                            </tr>
+                        }
+                        @if (Model.CongViec.Count == 0)
+                        {
+                            <tr><td colspan="3" class="empty">Không có công việc tồn đọng.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.LaQuanTri)
+    {
+        <div class="panel">
+            <div class="panel-head"><h2>Thao tác gần đây</h2></div>
+            <div class="panel-body flush">
+                <div class="tablewrap">
+                    <table>
+                        <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Đối tượng</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.ThaoTacGanDay)
+                            {
+                                <tr><td>@ThoiGian.NgayGio(r.Tg, true)</td><td>@r.NguoiDung?.UserName</td><td>@r.HanhDong</td><td class="mono">@r.BangTacDong @r.KhoaBanGhi</td></tr>
+                            }
+                            @if (Model.ThaoTacGanDay.Count == 0)
+                            {
+                                <tr><td colspan="4" class="empty">Không có dữ liệu.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="panel-head"><h2>Ra ngoài trong ngày @Model.HomNay.ToString("dd/MM/yyyy")</h2><span class="hint">@Model.RaNgoaiTrongNgay.Count học viên</span></div>
+            <div class="panel-body flush">
+                <div class="tablewrap">
+                    <table>
+                        <thead><tr><th>Học viên</th><th>Loại</th><th>Hạn vào</th><th>Trạng thái</th></tr></thead>
+                        <tbody>
+                            @foreach (var i in Model.RaNgoaiTrongNgay)
+                            {
+                                <tr>
+                                    <td>@Html.HocVien(i.HocVien, Model.TenLop.GetValueOrDefault(i.MaLop))</td>
+                                    <td>@i.Loai.TenLoai</td>
+                                    <td>@ThoiGian.Gio(i.DangKy.TgVe)</td>
+                                    <td>@Html.TrangThai(i)</td>
+                                </tr>
+                            }
+                            @if (Model.RaNgoaiTrongNgay.Count == 0)
+                            {
+                                <tr><td colspan="4" class="empty">Không có học viên ra ngoài trong ngày.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

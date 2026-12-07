@@ -1,0 +1,179 @@
+@model TongHopIndexViewModel
+@{
+    ViewData["PhuDe"] = Model.TenDonVi;
+    var tabs = new TabInfo(Model.Tab, [("tt", "Tổng hợp tranh thủ"), ("nn", "Tổng hợp thi ngoại ngữ"), ("dd", "Theo dõi các đại đội")]);
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+    var laTT = Model.Tab == "tt";
+}
+<partial name="_Tabs" model="tabs" />
+@if (Model.Tab is "tt" or "nn")
+{
+    var tong = Model.Nhom.Sum(n => n.Muc.Count);
+    <div class="panel">
+        <div class="toolbar">
+            <span class="muted">@(laTT ? "Tranh thủ miền Bắc do Chỉ huy Tiểu đoàn phê duyệt; tranh thủ miền Nam trình Học viện." : "Thi ngoại ngữ không dùng vé. Tiểu đoàn lập công văn kèm danh sách học viên, Học viện duyệt theo công văn; học viên ra cổng bằng công văn.")</span>
+            <span class="sp"></span>
+            @if (tong > 0)
+            {
+                <a class="btn" target="_blank" asp-action="InDanhSach" asp-route-tab="@Model.Tab">In danh sách tổng hợp</a>
+            }
+            else
+            {
+                <button type="button" class="btn" disabled>In danh sách tổng hợp</button>
+            }
+        </div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>TT</th><th>Học viên</th><th>Loại</th><th>Nơi đến</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var n in Model.Nhom)
+                        {
+                            <tr class="sum">
+                                <td colspan="7">
+                                    @n.DaiDoi.TenDv - @n.Muc.Count học viên
+                                    @if (laTT)
+                                    {
+                                        @($" - quân số {n.DinhMuc.QuanSo}, năm thứ {n.DinhMuc.NamThu}, định mức {n.DinhMuc.DinhMuc} vé, trong tủ {n.DinhMuc.TrongTu}")
+                                        if (n.DinhMuc.HienCo < n.DinhMuc.DinhMuc)
+                                        {
+                                            <span class="st-err">(thiếu @n.DinhMuc.ConThieu vé)</span>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                            var k = 0;
+                            foreach (var i in n.Muc)
+                            {
+                                k++;
+                                <tr>
+                                    <td class="c">
+                                        @k
+                                    </td>
+                                    <td>@Html.HocVien(i.HocVien, Model.TenDaiDoi.GetValueOrDefault(i.MaLop))</td>
+                                    <td>@i.Loai.TenLoai</td>
+                                    <td>@i.DangKy.NoiDen</td>
+                                    <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                    <td>@Html.TrangThai(i)@(i.SoCongVan != null ? " - công văn " + i.SoCongVan : "")</td>
+                                    <td class="act">
+                                        @if (!laTT)
+                                        {
+                                            <a class="btn btn-sm" target="_blank" asp-action="InDon" asp-route-id="@i.DangKy.MaDk">In đơn đề nghị</a>
+                                        }
+                                        <a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        @if (Model.Nhom.Count == 0)
+                        {
+                            <tr><td colspan="7" class="empty">Không có đơn.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    @if (!laTT)
+    {
+        <div class="panel">
+            <div class="panel-head"><h2>Công văn thi ngoại ngữ</h2></div>
+            <div class="panel-body">
+                @if (Model.DuocLapCongVan)
+                {
+                    <form method="post" asp-action="LapCongVan">
+                        <div class="form">
+                            <div class="f"><label for="SoCongVan">Số công văn <span class="req">*</span></label><input id="SoCongVan" name="SoCongVan" maxlength="20" required /></div>
+                            <div class="f"><label for="NgayQd">Ngày</label><input type="date" id="NgayQd" name="NgayQd" value="@Model.NgayHienTai.ToString("yyyy-MM-dd")" /></div>
+                            <div class="f"><label for="NguoiKy">Chỉ huy tiểu đoàn ký <span class="req">*</span></label><input id="NguoiKy" name="NguoiKy" maxlength="50" value="@Model.NguoiKy" required /></div>
+                            <div class="f"><label for="DiaDiem">Địa điểm thi <span class="req">*</span></label><input id="DiaDiem" name="DiaDiem" maxlength="200" required /></div>
+                            <div class="f"><label for="TgDi">Thời gian đi <span class="req">*</span></label><input type="datetime-local" id="TgDi" name="TgDi" required /></div>
+                            <div class="f"><label for="TgVe">Thời gian về <span class="req">*</span></label><input type="datetime-local" id="TgVe" name="TgVe" required /></div>
+                        </div>
+                        <div class="chon-hv mt">
+                            @foreach (var h in Model.CacHocVien)
+                            {
+                                <label class="chk"><input type="checkbox" name="MaHv" value="@h.MaHv" /> @h.MaHv - @h.HoTen (@h.Lop?.TenDv)</label>
+                            }
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-main">Lập công văn, trình Học viện</button></div>
+                    </form>
+                }
+                <div class="tablewrap">
+                    <table>
+                        <thead><tr><th>Số công văn</th><th>Ngày</th><th class="num">Số học viên</th><th>Trạng thái</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.CongVan)
+                            {
+                                <tr><td class="mono">@c.SoCongVan</td><td>@c.NgayQd.ToString("dd/MM/yyyy")</td><td class="num">@c.SoHocVien</td>
+                                    <td>@MtaHtml.Span(c.TrangThai.Css(), c.TrangThai.Ten())</td>
+                                    <td class="act"><a class="btn btn-sm" target="_blank" asp-action="InCongVan" asp-route-so="@c.SoCongVan">In công văn</a></td></tr>
+                            }
+                            @if (Model.CongVan.Count == 0)
+                            {
+                                <tr><td colspan="5" class="empty">Chưa có công văn.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="panel">
+        <form method="get" asp-action="Index" class="toolbar">
+            <input type="hidden" name="tab" value="dd" />
+            <label for="tuNgay">Từ ngày</label>
+            <input type="date" id="tuNgay" name="tuNgay" value="@Model.TuNgay.ToString("yyyy-MM-dd")" />
+            <label for="denNgay">đến</label>
+            <input type="date" id="denNgay" name="denNgay" value="@Model.DenNgay.ToString("yyyy-MM-dd")" />
+            <button type="submit" class="btn">Xem</button>
+        </form>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Đại đội</th><th class="num">Được duyệt</th><th class="num">Tranh thủ</th><th class="num">Đã ra</th><th class="num">Về muộn</th><th class="num">Quá giờ chưa có mặt</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in Model.TheoDaiDoi)
+                        {
+                            <tr><td>@d.TenDaiDoi</td><td class="num">@d.DuocDuyet</td><td class="num">@d.TranhThu</td><td class="num">@d.DaRa</td><td class="num">@d.VeMuon</td><td class="num">@d.QuaGio</td></tr>
+                        }
+                        @if (Model.TheoDaiDoi.Count == 0)
+                        {
+                            <tr><td colspan="6" class="empty">Không có dữ liệu.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h2>Chi tiết</h2><span class="hint">@Model.ChiTiet.Count đơn</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Học viên</th><th>Đại đội</th><th>Loại</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.ChiTiet)
+                        {
+                            <tr>
+                                <td>@Html.HocVien(i.HocVien)</td>
+                                <td>@Model.TenDaiDoi.GetValueOrDefault(i.MaLop)</td>
+                                <td>@i.Loai.TenLoai</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>@Html.TrangThai(i)</td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.ChiTiet.Count == 0)
+                        {
+                            <tr><td colspan="6" class="empty">Không có dữ liệu.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,92 @@
+@model CongIndexViewModel
+@{
+    ViewData["PhuDe"] = "Cổng Học viện - ngày " + Model.Ngay.ToString("dd/MM/yyyy");
+}
+<div class="cols-3-2">
+    <div class="panel">
+        <div class="panel-head"><h2>Kiểm tra giấy tờ</h2><span class="hint">Nhập số vé, số giấy tranh thủ hoặc mã học viên (thi ngoại ngữ đi bằng công văn)</span></div>
+        <div class="panel-body">
+            <form method="get" asp-action="Index" class="gate-box f">
+                <input name="ma" value="@Model.Ma" placeholder="Ví dụ: 155-007" autocomplete="off" maxlength="30" aria-label="Số vé, số giấy tranh thủ hoặc mã học viên" data-autofocus />
+                <button type="submit" class="btn btn-main" style="height:38px">Kiểm tra</button>
+            </form>
+            @if (Model.KetQuaKiemTra != null)
+            {
+                <div class="mt"><partial name="_KetQuaKiemTra" model="Model" /></div>
+            }
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h2>Được phép ra, chưa ra cổng</h2><span class="hint">@Model.ChoRa.Count</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Giấy tờ</th><th>Học viên</th><th>Được ra từ</th><th>Phải có mặt</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.ChoRa)
+                        {
+                            <tr>
+                                <td><a class="mono" asp-action="Index" asp-route-ma="@(i.SoVe ?? i.HocVien.MaHv)">@i.GiayTo</a></td>
+                                <td>@i.HocVien.HoTen<div class="muted">@Model.TenDaiDoi.GetValueOrDefault(i.MaLop)</div></td>
+                                <td>@ThoiGian.NgayGio(i.DangKy.TgDi)</td>
+                                <td>@ThoiGian.NgayGio(i.DangKy.TgVe)</td>
+                            </tr>
+                        }
+                        @if (Model.ChoRa.Count == 0)
+                        {
+                            <tr><td colspan="4" class="empty">Không có.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="cols" style="margin-top:12px">
+    <div class="panel">
+        <div class="panel-head"><h2>Đang ở ngoài</h2><span class="hint">@Model.DangONgoai.Count học viên, quá giờ: @Model.DangONgoai.Count(i => i.TrangThai == TrangThaiDangKy.QuaGio)</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Giấy tờ</th><th>Học viên</th><th>Ra lúc</th><th>Phải có mặt</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.DangONgoai)
+                        {
+                            <tr>
+                                <td><a class="mono" asp-action="Index" asp-route-ma="@(i.SoVe ?? i.HocVien.MaHv)">@i.GiayTo</a></td>
+                                <td>@i.HocVien.HoTen<div class="muted">@Model.TenLop.GetValueOrDefault(i.MaLop)</div></td>
+                                <td>@ThoiGian.NgayGio(i.Ra?.TgGhi)</td>
+                                <td>@ThoiGian.NgayGio(i.DangKy.TgVe)</td>
+                                <td>@Html.TrangThai(i)</td>
+                            </tr>
+                        }
+                        @if (Model.DangONgoai.Count == 0)
+                        {
+                            <tr><td colspan="5" class="empty">Không có học viên ở ngoài.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h2>Lượt ra vào trong ngày</h2><span class="hint">@Model.LuotTrongNgay.Count lượt</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Giờ</th><th>Hướng</th><th>Học viên</th><th>Giấy tờ</th><th>Tài khoản ghi</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model.LuotTrongNgay)
+                        {
+                            <tr><td>@l.Gio.ToString("HH:mm")</td><td>@(l.Huong == HuongRaVao.Ra ? "Ra" : "Vào")</td><td>@l.HoTen</td><td class="mono">@l.SoGiay</td><td>@l.VeBinh</td></tr>
+                        }
+                        @if (Model.LuotTrongNgay.Count == 0)
+                        {
+                            <tr><td colspan="5" class="empty">Chưa có lượt nào.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

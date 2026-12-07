@@ -1,0 +1,103 @@
+@model NhatKyIndexViewModel
+@{
+    ViewData["PhuDe"] = "Nhật ký chỉ ghi thêm, không sửa, không xóa. Mỗi dòng mang mã băm nối với dòng trước.";
+    var l = Model.Loc;
+}
+<div class="tabs no-print">
+    <a asp-action="Index" asp-route-tab="hd" class="@(l.Tab != "dn" ? "active" : null)">Nhật ký hoạt động</a>
+    <a asp-action="Index" asp-route-tab="dn" class="@(l.Tab == "dn" ? "active" : null)">Lịch sử đăng nhập</a>
+</div>
+<div class="panel">
+    <div class="toolbar">
+        <form method="get" asp-action="Index" class="flex">
+            <input type="hidden" name="Tab" value="@l.Tab" />
+            <label for="TuNgay">Từ ngày</label>
+            <input type="date" id="TuNgay" name="TuNgay" value="@l.TuNgay?.ToString("yyyy-MM-dd")" />
+            <select name="TaiKhoan" aria-label="Tài khoản">
+                <option value="">Tất cả tài khoản</option>
+                @foreach (var x in Model.CacTaiKhoan)
+                {
+                    <option value="@x.Value" selected="@x.Selected">@x.Text</option>
+                }
+            </select>
+            @if (l.Tab != "dn")
+            {
+            <select name="HanhDong" aria-label="Hành động">
+                <option value="">Tất cả hành động</option>
+                @foreach (var x in Model.CacHanhDong)
+                {
+                    <option value="@x" selected="@(x == l.HanhDong)">@x</option>
+                }
+            </select>
+            <select name="Bang" aria-label="Bảng">
+                <option value="">Tất cả bảng</option>
+                @foreach (var x in Model.CacBang)
+                {
+                    <option value="@x" selected="@(x == l.Bang)">@x</option>
+                }
+            </select>
+            }
+            <button type="submit" class="btn">Lọc</button>
+        </form>
+        <span class="sp"></span>
+        <form method="post" asp-action="KiemTra" class="inline"><button type="submit" class="btn">Kiểm tra toàn vẹn</button></form>
+    </div>
+    @if (l.Tab == "dn" && Model.DangNhap != null)
+    {
+        <div class="summary-line"><span>Tổng số lần đăng nhập: <b>@Model.TongSoDong</b></span><span>Phù hợp bộ lọc: <b>@Model.DangNhap.TongSo</b></span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th class="num">Mã</th><th>Tài khoản</th><th>Đăng nhập</th><th>Đăng xuất</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.DangNhap.Muc)
+                        {
+                            <tr>
+                                <td class="num">@r.MaLsdn</td>
+                                <td class="mono">@r.NguoiDung?.UserName</td>
+                                <td>@ThoiGian.NgayGio(r.TgDangNhap, true)</td>
+                                <td>@(r.TgDangXuat == null ? "" : ThoiGian.NgayGio(r.TgDangXuat.Value, true))</td>
+                            </tr>
+                        }
+                        @if (Model.DangNhap.Muc.Count == 0)
+                        {
+                            <tr><td colspan="4" class="empty">Không có lần đăng nhập phù hợp.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <partial name="_Pagination" model="@PhanTrangInfo.Tu(Model.DangNhap, "Index", new { tab = "dn", tuNgay = l.TuNgay, taiKhoan = l.NguoiDung })" />
+    }
+    else
+    {
+    <div class="summary-line"><span>Tổng số dòng nhật ký: <b>@Model.TongSoDong</b></span><span>Phù hợp bộ lọc: <b>@Model.Trang.TongSo</b></span></div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th class="num">Mã</th><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Bảng</th><th>Khóa bản ghi</th><th>Lý do</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Trang.Muc)
+                    {
+                        <tr>
+                            <td class="num">@r.MaNk</td>
+                            <td>@ThoiGian.NgayGio(r.Tg, true)</td>
+                            <td class="mono">@r.NguoiDung?.UserName</td>
+                            <td>@r.HanhDong</td>
+                            <td class="mono">@r.BangTacDong</td>
+                            <td class="mono">@r.KhoaBanGhi</td>
+                            <td>@MTAAccess.Web.Services.Implementations.NhatKyService.LyDoCua(r.GiaTriMoi)</td>
+                            <td class="act"><a class="btn btn-sm" asp-action="ChiTiet" asp-route-id="@r.MaNk">Xem</a></td>
+                        </tr>
+                    }
+                    @if (Model.Trang.Muc.Count == 0)
+                    {
+                        <tr><td colspan="8" class="empty">Không có dòng nhật ký phù hợp.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pagination" model="@PhanTrangInfo.Tu(Model.Trang, "Index", new { tuNgay = l.TuNgay, taiKhoan = l.NguoiDung, hanhDong = l.HanhDong, bang = l.Bang })" />
+    }
+</div>

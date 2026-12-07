@@ -1,0 +1,22 @@
+@model MoDun?
+@inject INguoiDungHienTai NguoiDung
+@inject IPhanQuyenService Quyen
+<header>
+    <div class="head-left">
+        <strong>Hệ thống quản lý điều hành ra vào</strong>
+        <div class="crumb">@(Model == null ? "" : (Model.Nhom != null ? Model.Nhom + " / " : "") + Model.TieuDe)</div>
+    </div>
+    <div class="head-right">
+        @if (await Quyen.DuocXemAsync(MaMoDun.M10))
+        {
+            <form method="get" asp-controller="LichSu" asp-action="TraCuu" role="search">
+                <input class="search-top" name="tuKhoa" maxlength="60" placeholder="Tra cứu học viên (mã, họ tên)" aria-label="Tra cứu học viên" />
+            </form>
+        }
+        <div class="user-box"><b>@NguoiDung.TenDonVi</b>@NguoiDung.TenNhom - @NguoiDung.TenDangNhap</div>
+        <a class="btn" asp-controller="Account" asp-action="DoiMatKhau">Đổi mật khẩu</a>
+        <form method="post" asp-controller="Account" asp-action="Logout" class="inline">
+            <button type="submit" class="btn">Đăng xuất</button>
+        </form>
+    </div>
+</header>

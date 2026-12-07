@@ -1,0 +1,43 @@
+@model ChiTietDangKyViewModel
+@{
+    var i = Model.Info;
+    ViewData["Title"] = $"Đăng ký số {i.DangKy.MaDk}";
+    ViewData["PhuDe"] = $"{i.HocVien.HoTen} - {Model.TenLop}, {Model.TenDaiDoi}";
+}
+@section ThaoTac {
+    @if (ViewData["QuayLai"] is string ql)
+    {
+        <a class="btn" href="@ql">Quay lại</a>
+    }
+    <a class="btn" asp-controller="LichSu" asp-action="HoSo" asp-route-maHv="@i.HocVien.MaHv">Hồ sơ ra vào</a>
+}
+<div class="cols">
+    <div class="panel">
+        <div class="panel-head"><h2>Thông tin đăng ký</h2></div>
+        <div class="panel-body flush">
+            <div class="kv">
+                <div>Học viên</div><div>@i.HocVien.HoTen (@i.HocVien.MaHv)</div>
+                <div>Lớp</div><div>@Model.TenLop - @Model.TenDaiDoi</div>
+                <div>Loại ra ngoài</div><div>@i.Loai.TenLoai</div>
+                <div>Nơi đến</div><div>@i.DangKy.NoiDen</div>
+                <div>Thời gian đi</div><div>@ThoiGian.NgayGio(i.DangKy.TgDi)</div>
+                <div>Thời gian về</div><div>@ThoiGian.NgayGio(i.DangKy.TgVe)</div>
+                <div>Lý do</div><div>@i.DangKy.LyDo</div>
+                <div>Cấp duyệt</div><div>@i.Loai.CapDuyet.Ten()</div>
+                <div>Trạng thái</div><div>@Html.TrangThai(i)</div>
+                <div>Giấy tờ</div><div>@i.GiayTo</div>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h2>Quá trình xử lý</h2></div>
+        <div class="panel-body">
+            <ul class="trail">
+                @foreach (var q in Model.QuaTrinh)
+                {
+                    <li class="@(q.Tot ? "ok" : "err")"><span class="muted">@ThoiGian.NgayGio(q.Tg)</span> - @q.NoiDung</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

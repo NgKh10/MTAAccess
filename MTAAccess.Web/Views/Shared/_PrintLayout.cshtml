@@ -1,0 +1,17 @@
+@* Trang in (danh sách, giấy tranh thủ, công văn, báo cáo): mở ở thẻ mới, tự gọi lệnh in của trình duyệt. *@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="no-print thanh-in">
+        <button type="button" data-in>In</button>
+        <button type="button" data-dong>Đóng</button>
+    </div>
+    @RenderBody()
+    <script src="~/js/print.js" asp-append-version="true"></script>
+</body>
+</html>

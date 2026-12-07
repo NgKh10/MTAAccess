@@ -1,0 +1,98 @@
+@model DanhMucIndexViewModel
+@{
+    ViewData["PhuDe"] = "Dữ liệu dùng chung của hệ thống";
+    var themTen = Model.Tab == "chuc_vu" ? "chức vụ" : "cấp bậc";
+}
+<partial name="~/Views/DonVi/_TabsDanhMuc.cshtml" model="Model.Tab" />
+@if (Model.Tab == "quy_dinh")
+{
+    <div class="panel">
+        <div class="summary-line">Các quy định dưới đây không có bảng trong cơ sở dữ liệu, được đọc từ file cấu hình appsettings.json (mục QuyDinh). Muốn thay đổi, quản trị viên sửa file cấu hình rồi khởi động lại chương trình.</div>
+        <div class="panel-head"><h2>Tỷ lệ vé theo năm học</h2><span class="hint">Lớp lên năm học vào tháng @Model.ThangLenNam</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Năm thứ</th><th class="num">Tỷ lệ vé (%)</th></tr></thead>
+                    <tbody>
+                        @foreach (var (nam, tyLe) in Model.TyLeVe)
+                        {
+                            <tr><td>@nam</td><td class="num">@tyLe.ToString("0.##")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="panel-head"><h2>Năm nhập học</h2><span class="hint">Lớp không khai báo thì lấy theo đại đội</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Đơn vị</th><th class="num">Năm nhập học</th></tr></thead>
+                    <tbody>
+                        @foreach (var (dv, nam) in Model.NamNhapHoc)
+                        {
+                            <tr><td>@dv</td><td class="num">@nam</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="panel-head"><h2>Khung giờ</h2><span class="hint">Giờ phải có mặt do đại đội kiểm soát, cổng không so giờ</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Đơn vị</th><th>Loại đơn</th><th>Thứ</th><th>Giờ được ra</th><th>Giờ phải có mặt</th></tr></thead>
+                    <tbody>
+                        @foreach (var k in Model.KhungGio)
+                        {
+                            <tr>
+                                <td>@(k.MaDv == null ? "Học viện" : Model.TenDonVi.GetValueOrDefault(k.MaDv, k.MaDv))</td>
+                                <td>@k.LoaiDon.Ten()</td><td>@KhungGio.TenThu(k.Thu)</td>
+                                <td>@k.GioRa.ToString("HH:mm")</td><td>@k.GioVao.ToString("HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var ds = Model.Tab == "cap_bac"
+        ? Model.CapBac.Select(r => (Ma: r.DuLieu.MaCapBac, Ten: r.DuLieu.TenCapBac, r.DangDung)).ToList()
+        : Model.ChucVu.Select(r => (Ma: r.DuLieu.MaChucVu, Ten: r.DuLieu.TenChucVu, r.DangDung)).ToList();
+    <div class="panel">
+        @if (Model.DuocSua)
+        {
+            <div class="toolbar">
+                <a class="btn btn-main" asp-action="Ten" asp-route-loai="@Model.Tab">Thêm @themTen</a>
+                <span class="sp"></span><span class="muted">@Model.SoBanGhi bản ghi</span>
+            </div>
+        }
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Mã</th><th>@(Model.Tab == "cap_bac" ? "Tên cấp bậc" : "Tên chức vụ")</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in ds)
+                        {
+                            <tr>
+                                <td>@r.Ma</td><td>@r.Ten</td>
+                                <td class="act">
+                                    @if (Model.DuocSua)
+                                    {
+                                        <a class="btn btn-sm" asp-action="Ten" asp-route-loai="@Model.Tab" asp-route-id="@r.Ma">Sửa</a>
+                                        if (!r.DangDung)
+                                        {
+                                            <form method="post" asp-action="XoaTen" asp-route-loai="@Model.Tab" asp-route-id="@r.Ma" class="inline" data-confirm="Xóa &quot;@r.Ten&quot;?"><button type="submit" class="btn btn-sm btn-danger">Xóa</button></form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

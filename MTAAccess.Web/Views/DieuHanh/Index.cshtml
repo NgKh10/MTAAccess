@@ -1,0 +1,119 @@
+@model DieuHanhViewModel
+@{
+    ViewData["PhuDe"] = "Dữ liệu đầu vào: đăng ký đã duyệt (kế hoạch), lượt ra vào tại cổng (thực tế), vi phạm, kho giấy";
+}
+<div class="panel">
+    <div class="panel-head"><h2>Đối chiếu kế hoạch và thực tế 4 tuần gần nhất</h2><span class="hint">mỗi ô: số được duyệt / số thực tế ra cổng</span></div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Đơn vị</th>@foreach (var t in Model.CacTuan)
+                    {<th class="num">Tuần @t.ToString("dd/MM")</th>}<th>Đánh giá</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.DoiChieu)
+                    {
+                        <tr>
+                            <td>@r.TenDonVi</td>
+                            @foreach (var c in r.Tuan)
+                            {
+                                <td class="num">@c.KeHoach / @c.ThucTe@if (c.VeMuon > 0)
+                                    { <span class="st-err">(@c.VeMuon muộn)</span>}</td>
+                            }
+                            <td>@if (r.CanhBao)
+                                {<span class="st-err">Tỷ lệ về muộn trên @Model.NguongVeMuon%: siết chặt xét duyệt, nhắc nhở đơn vị</span>}
+                                else
+                                {<span class="st-ok">Bình thường</span>}</td>
+                        </tr>
+                    }
+                    @if (Model.DoiChieu.Count == 0)
+                    {
+                        <tr><td colspan="@(Model.CacTuan.Count + 2)" class="empty">Không có dữ liệu.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="cols">
+    <div class="panel">
+        <div class="panel-head"><h2>Cảnh báo</h2><span class="hint">@Model.CanhBao.Count</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Mức</th><th>Nội dung</th><th>Hướng xử lý</th></tr></thead>
+                    <tbody>
+                        @foreach (var w in Model.CanhBao)
+                        {
+                            <tr><td class="@w.Css">@w.Muc</td><td>@w.NoiDung</td><td>@w.HuongXuLy</td></tr>
+                        }
+                        @if (Model.CanhBao.Count == 0)
+                        {
+                            <tr><td colspan="3" class="empty">Không có cảnh báo.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h2>Tham số quy tắc</h2><span class="hint">người quyết định: chỉ huy các cấp</span></div>
+        <div class="panel-body flush">
+            <form method="post" asp-action="LuuThamSo">
+                <div class="tablewrap">
+                    <table>
+                        <thead><tr><th>Quy tắc</th><th class="num">Ngưỡng</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in Model.ThamSo)
+                            {
+                                <tr>
+                                    <td><label for="ts-@t.Ma">@t.MoTa</label></td>
+                                    <td class="num">
+                                        @if (Model.DuocSuaThamSo)
+                                        {
+                                            <input type="number" id="ts-@t.Ma" name="GiaTri[@t.Ma]" value="@t.GiaTri" min="0" max="1000" style="width:70px;height:24px" />
+                                        }
+                                        else
+                                        {
+                                            @t.GiaTri
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.DuocSuaThamSo)
+                {
+                    <div class="form-actions" style="padding:8px 12px"><button type="submit" class="btn btn-main">Lưu tham số</button></div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+<div class="panel" style="margin-top:12px">
+    <div class="panel-head"><h2>Đề xuất cho các đăng ký đang chờ xét duyệt</h2><span class="hint">@Model.DeXuat.Count đăng ký</span></div>
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Học viên</th><th>Loại</th><th>Thời gian</th><th>Đang chờ</th><th>Đề xuất</th><th>Căn cứ</th></tr></thead>
+                <tbody>
+                    @foreach (var x in Model.DeXuat)
+                    {
+                        <tr>
+                            <td>@Html.HocVien(x.Info.HocVien, x.TenLop)</td>
+                            <td>@x.Info.Loai.TenLoai</td>
+                            <td>@Html.ThoiGianDk(x.Info.DangKy)</td>
+                            <td>@x.Info.CapKeTiep?.Ten()</td>
+                            <td><b class="@x.DeXuat.Css">@x.DeXuat.VanBan</b></td>
+                            <td>@(x.DeXuat.CanCu.Count > 0 ? string.Join("; ", x.DeXuat.CanCu) : "Không có vi phạm, trong giới hạn và chỉ tiêu")</td>
+                        </tr>
+                    }
+                    @if (Model.DeXuat.Count == 0)
+                    {
+                        <tr><td colspan="6" class="empty">Không có đăng ký đang chờ.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

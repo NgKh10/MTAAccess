@@ -1,0 +1,42 @@
+@model DonViIndexViewModel
+@{
+    ViewData["PhuDe"] = "Dữ liệu dùng chung của hệ thống";
+}
+<partial name="_TabsDanhMuc" model="@("don_vi")" />
+<div class="panel">
+    @if (Model.DuocSua)
+    {
+        <div class="toolbar"><a class="btn btn-main" asp-action="Them">Thêm đơn vị</a><span class="sp"></span><span class="muted">@Model.DonVi.Count bản ghi</span></div>
+    }
+    <div class="panel-body flush">
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Mã đơn vị</th><th>Tên đơn vị</th><th>Cấp</th><th>Đơn vị cấp trên</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.DonVi)
+                    {
+                        var d = r.DuLieu;
+                        <tr>
+                            <td class="mono">@d.MaDv</td>
+                            <td>@d.TenDv</td>
+                            <td>@d.CapDv.Ten()</td>
+                            <td>@(d.MaDvCha == null ? "" : Model.TenDonVi.GetValueOrDefault(d.MaDvCha))</td>
+                            <td class="act">
+                                @if (Model.DuocSua)
+                                {
+                                    <a class="btn btn-sm" asp-action="Sua" asp-route-id="@d.MaDv">Sửa</a>
+                                    if (!r.DangDung)
+                                    {
+                                        <form method="post" asp-action="Xoa" asp-route-id="@d.MaDv" class="inline" data-confirm="Xóa đơn vị &quot;@d.MaDv&quot;?">
+                                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                        </form>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

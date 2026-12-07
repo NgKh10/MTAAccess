@@ -1,0 +1,26 @@
+@model DatLaiMatKhauViewModel
+@{
+    ViewData["Title"] = "Đặt lại mật khẩu";
+    ViewData["PhuDe"] = "Tài khoản " + Model.TenDangNhap;
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="DatLaiMatKhau">
+            <input type="hidden" asp-for="MaNd" />
+            <input type="hidden" asp-for="TenDangNhap" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form" style="grid-template-columns:1fr">
+                <div class="f">
+                    <label asp-for="MatKhauMoi">Mật khẩu mới (tối thiểu 6 ký tự, có chữ và số) <span class="req">*</span></label>
+                    <input asp-for="MatKhauMoi" autocomplete="new-password" />
+                    <span asp-validation-for="MatKhauMoi"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

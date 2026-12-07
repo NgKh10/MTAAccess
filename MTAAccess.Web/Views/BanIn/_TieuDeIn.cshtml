@@ -1,0 +1,10 @@
+@model BanInDanhSachViewModel
+<div class="hd">
+    <div>@Model.DonViBenTrai<br /><b>@Model.TenDonVi.ToUpperInvariant()</b></div>
+    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br /><b><u>Độc lập - Tự do - Hạnh phúc</u></b><br /><i>Hà Nội, ngày @Model.NgayIn.Day tháng @Model.NgayIn.Month năm @Model.NgayIn.Year</i></div>
+</div>
+<h2>@Model.TieuDe</h2>
+@if (!string.IsNullOrEmpty(Model.PhuDe))
+{
+    <div class="c"><i>@Model.PhuDe</i></div>
+}

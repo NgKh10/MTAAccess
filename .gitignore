@@ -1,0 +1,15 @@
+# Kết quả biên dịch
+bin/
+obj/
+publish/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Dữ liệu chạy thử (CSDL SQLite Demo, bản sao lưu, khóa bảo vệ dữ liệu)
+MTAAccess.Web/App_Data/
+
+# Cấu hình bí mật cục bộ (không đưa vào kho mã)
+appsettings.*.local.json
+*.env

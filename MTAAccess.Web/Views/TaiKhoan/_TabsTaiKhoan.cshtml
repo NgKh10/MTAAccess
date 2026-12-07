@@ -1,0 +1,5 @@
+@model string
+<div class="tabs no-print">
+    <a asp-controller="TaiKhoan" asp-action="Index" class="@(Model == "tk" ? "active" : null)">Tài khoản</a>
+    <a asp-controller="PhanQuyen" asp-action="Index" class="@(Model == "pq" ? "active" : null)">Phân quyền theo nhóm</a>
+</div>

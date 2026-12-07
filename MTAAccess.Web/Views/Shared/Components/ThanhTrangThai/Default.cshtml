@@ -1,0 +1,11 @@
+@model ThanhTrangThaiModel
+<div class="statusbar">
+    <span>Tài khoản: @Model.TenDangNhap</span>
+    <span>Nhóm quyền: @Model.TenNhom</span>
+    <span>Đăng nhập lúc: @(Model.DangNhapLuc?.ToString("dd/MM/yyyy HH:mm") ?? "")</span>
+    <span>Dữ liệu: @Model.CheDoDuLieu</span>
+    @if (!string.IsNullOrEmpty(Model.GhiChu))
+    {
+        <span class="st-wait">@Model.GhiChu</span>
+    }
+</div>

@@ -1,0 +1,24 @@
+@model BaoMatGiayViewModel
+@{
+    ViewData["Title"] = "Báo mất vé số " + Model.SoGiay;
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="BaoMat">
+            <input type="hidden" asp-for="SoGiay" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form" style="grid-template-columns:1fr">
+                <div class="f">
+                    <label asp-for="NoiDung">Nội dung sự việc <span class="req">*</span></label>
+                    <textarea asp-for="NoiDung" maxlength="200"></textarea>
+                    <span asp-validation-for="NoiDung"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index" asp-route-tab="comat">Hủy</a>
+                <button type="submit" class="btn btn-danger">Xác nhận báo mất</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

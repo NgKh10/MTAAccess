@@ -1,0 +1,6 @@
+@model string
+<div class="tabs no-print">
+    <a asp-controller="CapGiay" asp-action="Index" asp-route-tab="cap" class="@(Model == "cap" ? "active" : null)">Phát vé</a>
+    <a asp-controller="CapGiay" asp-action="Index" asp-route-tab="comat" class="@(Model == "comat" ? "active" : null)">Xác nhận có mặt</a>
+    <a asp-controller="GiayRaVao" asp-action="Index" class="@(Model == "kho" ? "active" : null)">Tủ vé</a>
+</div>

@@ -1,0 +1,42 @@
+@model TaiKhoanFormViewModel
+@{
+    ViewData["Title"] = Model.LaSua ? "Sửa tài khoản" : "Thêm tài khoản";
+}
+<div class="panel form-page">
+    <div class="panel-body">
+        <form method="post" asp-action="Luu">
+            <input type="hidden" asp-for="LaSua" />
+            <input type="hidden" asp-for="MaNd" />
+            <partial name="_ThongBaoKetQua" />
+            <div class="form">
+                <div class="f">
+                    <label asp-for="TenDangNhap">Tên đăng nhập <span class="req">*</span></label>
+                    <input asp-for="TenDangNhap" readonly="@Model.LaSua" maxlength="30" autocomplete="off" />
+                    <span asp-validation-for="TenDangNhap"></span>
+                </div>
+                <div class="f">
+                    <label asp-for="NhomQuyen"></label>
+                    <select asp-for="NhomQuyen" asp-items="Model.CacNhom"></select>
+                </div>
+                <div class="f full">
+                    <label asp-for="MaDv">Đơn vị sử dụng <span class="req">*</span></label>
+                    <select asp-for="MaDv" asp-items="Model.CacDonVi"><option value="">-- chọn --</option></select>
+                    <span asp-validation-for="MaDv"></span>
+                </div>
+                @if (!Model.LaSua)
+                {
+                    <div class="f">
+                        <label asp-for="MatKhau">Mật khẩu ban đầu <span class="req">*</span></label>
+                        <input asp-for="MatKhau" autocomplete="new-password" />
+                        <span asp-validation-for="MatKhau"></span>
+                    </div>
+                }
+            </div>
+            <div class="form-actions">
+                <a class="btn" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-main">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

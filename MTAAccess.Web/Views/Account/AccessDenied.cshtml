@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_LoginLayout";
+}
+<div class="panel error-page">
+    <div class="panel-body">
+        <div class="msg msg-err">Tài khoản của đồng chí không được cấp quyền thực hiện chức năng này. Quyền được kiểm tra theo nhóm quyền và phạm vi đơn vị trên máy chủ.</div>
+        <a class="btn" asp-controller="Dashboard" asp-action="Index">Về trang làm việc</a>
+    </div>
+</div>

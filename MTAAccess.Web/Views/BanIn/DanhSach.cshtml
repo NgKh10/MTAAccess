@@ -1,0 +1,48 @@
+@model BanInDanhSachViewModel
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = "Danh sách";
+    var laDaiDoi = Model.LoaiBan == "daidoi";
+    var k = 0;
+}
+<partial name="~/Views/BanIn/_TieuDeIn.cshtml" model="Model" />
+@if (laDaiDoi)
+{
+    <table>
+        <tr><th>TT</th><th>Họ và tên</th><th>Cấp bậc</th><th>Chức vụ</th><th>Đơn vị</th><th>Thời gian</th><th>Địa điểm</th><th>Lý do</th><th>Số vé</th></tr>
+        @foreach (var i in Model.Muc)
+        {
+            k++;
+            <tr>
+                <td class="c">@k</td><td>@i.HocVien.HoTen</td><td>@i.HocVien.CapBac?.TenCapBac</td><td>@Model.ChucVu.GetValueOrDefault(i.HocVien.MaHv)</td>
+                <td>@Model.TenLop.GetValueOrDefault(i.MaLop)</td><td>@ThoiGian.NgayGio(i.DangKy.TgDi) - @ThoiGian.NgayGio(i.DangKy.TgVe)</td>
+                <td>@i.DangKy.NoiDen</td><td>@i.DangKy.LyDo</td><td>@i.SoVe</td>
+            </tr>
+        }
+    </table>
+    <div class="sign"><div></div><div><b>CHỈ HUY ĐẠI ĐỘI</b><br /><br /><br /><br />@Model.NguoiKy</div></div>
+}
+else
+{
+    <table>
+        <tr><th>TT</th><th>Họ và tên</th><th>Cấp bậc</th><th>Đơn vị</th><th>@(Model.LoaiBan is "nn" or "congvan" ? "Địa điểm thi" : "Địa chỉ tranh thủ")</th><th>Thời gian đi - về</th><th>Khu vực</th></tr>
+        @foreach (var i in Model.Muc)
+        {
+            k++;
+            <tr>
+                <td class="c">@k</td><td>@i.HocVien.HoTen</td><td>@i.HocVien.CapBac?.TenCapBac</td>
+                <td>@Model.TenLop.GetValueOrDefault(i.MaLop) - @Model.TenDaiDoi.GetValueOrDefault(i.MaLop)</td>
+                <td>@i.DangKy.NoiDen</td><td>@ThoiGian.NgayGio(i.DangKy.TgDi) - @ThoiGian.NgayGio(i.DangKy.TgVe)</td>
+                <td>@(Model.KhuVuc.TryGetValue(i.HocVien.MaHv, out var kv) ? kv.Ten() : "")</td>
+            </tr>
+        }
+    </table>
+    @if (Model.LoaiBan == "congvan")
+    {
+        <div class="sign"><div><b>XÁC NHẬN CỦA HỌC VIỆN</b></div><div><b>CHỈ HUY TIỂU ĐOÀN</b><br /><br /><br /><br />@Model.NguoiKy</div></div>
+    }
+    else
+    {
+        <div class="sign"><div></div><div><b>CHỈ HUY TIỂU ĐOÀN</b><br /><br /><br /><br />@Model.NguoiKy</div></div>
+    }
+}

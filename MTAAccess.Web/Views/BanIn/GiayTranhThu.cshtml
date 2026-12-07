@@ -1,0 +1,21 @@
+@model GiayNghiPhepViewModel
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = "Giấy tranh thủ";
+    var dk = Model.Info.DangKy;
+    var h = Model.Info.HocVien;
+}
+<div class="hd">
+    <div>HỌC VIỆN KỸ THUẬT QUÂN SỰ<br /><b>@(Model.MienNam ? "VĂN PHÒNG HỌC VIỆN" : "TIỂU ĐOÀN 1")</b></div>
+    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br /><b><u>Độc lập - Tự do - Hạnh phúc</u></b><br /><i>Hà Nội, ngày @Model.NgayIn.Day tháng @Model.NgayIn.Month năm @Model.NgayIn.Year</i></div>
+</div>
+<h2>GIẤY TRANH THỦ</h2>
+<div class="c"><i>Số: @Model.SoGiay</i></div>
+<p>@(Model.MienNam ? "Giám đốc Học viện Kỹ thuật quân sự" : "Chỉ huy " + Model.TenTieuDoan) cấp giấy tranh thủ cho:</p>
+<p>Đồng chí: <b>@h.HoTen</b>, cấp bậc: @h.CapBac?.TenCapBac, chức vụ: @Model.TenChucVu</p>
+<p>Đơn vị: @Model.TenLop - @Model.TenDaiDoi - @Model.TenTieuDoan</p>
+<p>Được tranh thủ về địa phương từ @ThoiGian.NgayGio(dk.TgDi) đến @ThoiGian.NgayGio(dk.TgVe)</p>
+<p>Nơi đến: @dk.NoiDen</p>
+<p>Lý do: @dk.LyDo</p>
+<p>Kèm vé ra vào số: @Model.Info.SoVe. Phải có mặt ở đại đội trước giờ ghi trên giấy.</p>
+<div class="sign"><div></div><div><b>@(Model.MienNam ? "THỦ TRƯỞNG HỌC VIỆN" : "CHỈ HUY TIỂU ĐOÀN")</b></div></div>

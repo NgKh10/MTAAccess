@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MTA Access (Demo, không cần SQL Server)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/MTAAccess.Web/bin/Debug/net8.0/MTAAccess.Web.dll",
+      "cwd": "${workspaceFolder}/MTAAccess.Web",
+      "stopAtEntry": false,
+      "serverReadyAction": { "action": "openExternally", "pattern": "\\bNow listening on:\\s+(https?://\\S+)" },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5026",
+        "HeThong__CheDoDuLieu": "Demo"
+      }
+    },
+    {
+      "name": "MTA Access (SQL Server LocalDB)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/MTAAccess.Web/bin/Debug/net8.0/MTAAccess.Web.dll",
+      "cwd": "${workspaceFolder}/MTAAccess.Web",
+      "stopAtEntry": false,
+      "serverReadyAction": { "action": "openExternally", "pattern": "\\bNow listening on:\\s+(https?://\\S+)" },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5026",
+        "HeThong__CheDoDuLieu": "SqlServer"
+      }
+    }
+  ]
+}

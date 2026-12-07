@@ -1,0 +1,138 @@
+@model XetDuyetIndexViewModel
+@{
+    ViewData["PhuDe"] = Model.TenDonVi;
+    var tabs = new TabInfo(Model.Tab, [("cho", "Chờ xét duyệt"), ("da", "Đã xét"), ("ds", "Danh sách đề nghị của Đại đội")]);
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+}
+<partial name="_Tabs" model="tabs" />
+@if (Model.Tab == "cho")
+{
+    <form method="post" asp-action="QuyetDinh" class="panel">
+        <div class="toolbar">
+            @if (Model.DuocDuyet)
+            {
+                <button type="submit" name="DongY" value="true" class="btn btn-main">Duyệt các mục đã chọn</button>
+                <button type="submit" name="DongY" value="false" class="btn btn-danger">Không duyệt</button>
+                <input type="text" name="NguoiKy" value="@Model.NguoiKy" maxlength="50" required placeholder="Người ký (cấp bậc, họ tên)" aria-label="Người ký" />
+                <input type="text" name="LyDo" maxlength="300" placeholder="Lý do không duyệt (bắt buộc khi không duyệt)" aria-label="Lý do không duyệt" />
+                <button type="button" class="btn" data-chon-de-xuat>Chọn theo đề xuất</button>
+            }
+            <span class="sp"></span>
+            <span class="muted">@string.Join(" | ", Model.ChiTieuNgay)</span>
+        </div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th class="c"><input type="checkbox" data-check-all="m05" aria-label="Chọn tất cả" /></th><th>Ngày lập</th><th>Học viên</th><th>Loại</th><th>Nơi đến</th><th>Thời gian</th><th>Lý do</th><th>Đề xuất của hệ thống</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.ChoXet)
+                        {
+                            var dk = r.Info.DangKy;
+                            <tr>
+                                <td class="c"><input type="checkbox" name="MaDk" value="@dk.MaDk" data-check="m05" data-de-xuat="@((int)r.DeXuat.Muc)" aria-label="Chọn" /></td>
+                                <td>@ThoiGian.Ngay(dk.NgayLap)</td>
+                                <td>@Html.HocVien(r.Info.HocVien, r.TenLop)</td>
+                                <td>@r.Info.Loai.TenLoai@if (r.Info.Loai.CapDuyet > CapDonVi.DaiDoi)
+                                    {<div class="muted">chuyển tiếp: @r.Info.Loai.CapDuyet.Ten()</div>}</td>
+                                <td>@dk.NoiDen</td>
+                                <td>@Html.ThoiGianDk(dk)</td>
+                                <td>@dk.LyDo</td>
+                                <td><partial name="_DeXuat" model="r.DeXuat" /></td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="LichSu" asp-action="HoSo" asp-route-maHv="@r.Info.HocVien.MaHv">Hồ sơ</a></td>
+                            </tr>
+                        }
+                        @if (Model.ChoXet.Count == 0)
+                        {
+                            <tr><td colspan="9" class="empty">Không có đăng ký chờ xét duyệt.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+}
+else if (Model.Tab == "da")
+{
+    <div class="panel">
+        <div class="panel-head"><h2>Đã xét trong 14 ngày</h2><span class="hint">@Model.DaXet.Count đăng ký</span></div>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>Học viên</th><th>Loại</th><th>Thời gian</th><th>Đại đội xét</th><th>Trạng thái hiện tại</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.DaXet)
+                        {
+                            var p = i.PheDuyets.FirstOrDefault(x => x.Cap == CapDonVi.DaiDoi);
+                            <tr>
+                                <td>@Html.HocVien(i.HocVien, Model.TenLop.GetValueOrDefault(i.MaLop))</td>
+                                <td>@i.Loai.TenLoai</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>
+                                    @if (p != null)
+                                    {
+                                        @(p.KetQua == KetQuaDuyet.DongY ? MtaHtml.Span("st-ok", "Đồng ý") : MtaHtml.Span("st-err", "Không duyệt"))
+                                        <div class="muted">@p.NguoiKy</div>
+                                    }
+                                </td>
+                                <td>@Html.TrangThai(i)</td>
+                                <td class="act"><a class="btn btn-sm" asp-controller="DangKy" asp-action="ChiTiet" asp-route-id="@i.DangKy.MaDk" asp-route-returnUrl="@quayLai">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.DaXet.Count == 0)
+                        {
+                            <tr><td colspan="6" class="empty">Không có dữ liệu.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="panel">
+        <form method="get" asp-action="Index" class="toolbar">
+            <input type="hidden" name="tab" value="ds" />
+            <label for="ngayDi">Ngày đi</label>
+            <input type="date" id="ngayDi" name="ngayDi" value="@Model.NgayDi.ToString("yyyy-MM-dd")" data-auto-submit />
+            <noscript><button type="submit" class="btn">Xem</button></noscript>
+            <span class="sp"></span>
+            @if (Model.DanhSachNgay.Count > 0)
+            {
+                <a class="btn" target="_blank" asp-action="InDanhSach" asp-route-ngayDi="@Model.NgayDi.ToString("yyyy-MM-dd")">In danh sách</a>
+            }
+            else
+            {
+                <button type="button" class="btn" disabled>In danh sách</button>
+            }
+        </form>
+        <div class="panel-body flush">
+            <div class="tablewrap">
+                <table>
+                    <thead><tr><th>TT</th><th>Họ tên</th><th>Cấp bậc</th><th>Lớp</th><th>Loại</th><th>Thời gian</th><th>Nơi đến</th><th>Lý do</th></tr></thead>
+                    <tbody>
+                        @{ var k = 0; }
+                        @foreach (var i in Model.DanhSachNgay)
+                        {
+                            k++;
+                            <tr>
+                                <td class="c">@k</td>
+                                <td>@i.HocVien.HoTen</td>
+                                <td>@i.HocVien.CapBac?.TenCapBac</td>
+                                <td>@Model.TenLop.GetValueOrDefault(i.MaLop)</td>
+                                <td>@i.Loai.TenLoai</td>
+                                <td>@Html.ThoiGianDk(i.DangKy)</td>
+                                <td>@i.DangKy.NoiDen</td>
+                                <td>@i.DangKy.LyDo</td>
+                            </tr>
+                        }
+                        @if (Model.DanhSachNgay.Count == 0)
+                        {
+                            <tr><td colspan="8" class="empty">Không có học viên được duyệt đi trong ngày này.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

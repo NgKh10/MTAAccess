@@ -1,0 +1,19 @@
+@model DangNhapViewModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Đăng nhập";
+}
+<h2>Đăng nhập</h2>
+<form method="post" asp-action="Login" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="form-grid">
+        <label asp-for="TenDangNhap"></label>
+        <input class="control" asp-for="TenDangNhap" autocomplete="username" autofocus />
+        <span asp-validation-for="TenDangNhap" class="field-validation-error"></span>
+        <label asp-for="MatKhau"></label>
+        <input class="control" asp-for="MatKhau" autocomplete="current-password" />
+        <span asp-validation-for="MatKhau" class="field-validation-error"></span>
+    </div>
+    <div class="login-msg" role="alert">@Html.ValidationSummary(true, null, new { @class = "" })</div>
+    <button class="action" type="submit">Đăng nhập</button>
+</form>

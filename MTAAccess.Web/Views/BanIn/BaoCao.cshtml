@@ -1,0 +1,14 @@
+@model BaoCaoViewModel
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = "Báo cáo";
+    ViewData["In"] = true;
+}
+<div class="hd">
+    <div>HỌC VIỆN KỸ THUẬT QUÂN SỰ<br /><b>@Model.TenDonVi.ToUpperInvariant()</b></div>
+    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br /><b><u>Độc lập - Tự do - Hạnh phúc</u></b><br /><i>Hà Nội, ngày @Model.NgayLap.Day tháng @Model.NgayLap.Month năm @Model.NgayLap.Year</i></div>
+</div>
+<h2>@Model.TieuDe</h2>
+<div class="c"><i>Từ ngày @ThoiGian.Ngay(Model.TuNgay) đến ngày @ThoiGian.Ngay(Model.DenNgay)</i></div>
+<partial name="~/Views/BaoCao/_BangBaoCao.cshtml" model="Model" view-data="ViewData" />
+<div class="sign"><div></div><div><b>NGƯỜI LẬP BÁO CÁO</b><br /><br /><br /><br />@Model.NguoiLap</div></div>

@@ -1,0 +1,39 @@
+@model NhatKy
+@{
+    ViewData["Title"] = "Nhật ký số " + Model.MaNk;
+    static string DinhDang(string? s)
+    {
+        if (string.IsNullOrEmpty(s))
+        {
+            return string.Empty;
+        }
+        try
+        {
+            using var d = System.Text.Json.JsonDocument.Parse(s);
+            return System.Text.Json.JsonSerializer.Serialize(d.RootElement, new System.Text.Json.JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return s;
+        }
+    }
+}
+@section ThaoTac { <a class="btn" asp-action="Index">Quay lại</a> }
+<div class="panel">
+    <div class="panel-body flush">
+        <div class="kv">
+            <div>Thời gian</div><div>@ThoiGian.NgayGio(Model.Tg, true)</div>
+            <div>Tài khoản</div><div>@Model.NguoiDung?.UserName</div>
+            <div>Hành động</div><div>@Model.HanhDong</div>
+            <div>Đối tượng</div><div class="mono">@Model.BangTacDong / @Model.KhoaBanGhi</div>
+            <div>Giá trị cũ</div><div><pre class="mono" style="white-space:pre-wrap;margin:0;max-height:240px;overflow:auto">@DinhDang(Model.GiaTriCu)</pre></div>
+            <div>Giá trị mới</div><div><pre class="mono" style="white-space:pre-wrap;margin:0;max-height:240px;overflow:auto">@DinhDang(Model.GiaTriMoi)</pre></div>
+            <div>Lý do</div><div>@MTAAccess.Web.Services.Implementations.NhatKyService.LyDoCua(Model.GiaTriMoi)</div>
+            <div>Mã băm</div><div class="mono" style="word-break:break-all">@Convert.ToHexString(Model.MaBamNoiTiep).ToLowerInvariant()</div>
+        </div>
+    </div>
+</div>

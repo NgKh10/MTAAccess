@@ -1,0 +1,15 @@
+@model BanInDanhSachViewModel
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = "Đơn đề nghị";
+    var i = Model.Muc[0];
+    var h = i.HocVien;
+}
+<partial name="~/Views/BanIn/_TieuDeIn.cshtml" model="Model" />
+<p>Kính gửi: Thủ trưởng Văn phòng Học viện; Chỉ huy @Model.TenTieuDoan.</p>
+<p>Tên tôi là: <b>@h.HoTen</b>, cấp bậc: @h.CapBac?.TenCapBac, chức vụ: @Model.ChucVu.GetValueOrDefault(h.MaHv), đơn vị: @Model.TenLop.GetValueOrDefault(i.MaLop) - @Model.TenDaiDoi.GetValueOrDefault(i.MaLop).</p>
+<p>Đề nghị được ra ngoài doanh trại từ @ThoiGian.NgayGio(i.DangKy.TgDi) đến @ThoiGian.NgayGio(i.DangKy.TgVe) để: @i.DangKy.LyDo.</p>
+<p>Địa điểm: @i.DangKy.NoiDen.</p>
+<p>Tôi xin chấp hành nghiêm quy định trong thời gian ra ngoài doanh trại.</p>
+<div class="sign"><div><b>XÁC NHẬN CỦA VĂN PHÒNG</b></div><div><b>CHỈ HUY TIỂU ĐOÀN</b></div></div>
+<div class="sign"><div></div><div><b>NGƯỜI VIẾT ĐƠN</b><br /><br /><br />@h.HoTen</div></div>
